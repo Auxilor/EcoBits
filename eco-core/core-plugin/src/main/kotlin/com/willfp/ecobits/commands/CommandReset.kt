@@ -9,9 +9,8 @@ import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.core.command.knownPlayer
-import wiki.ecohub.data.playerbase.forEachSavedProfile
+import wiki.ecohub.data.playerbase.forEachSavedPlayerOwned
 import wiki.ecohub.game.entity.player.PlayerUtils
-import java.util.logging.Level
 
 internal fun CommandBuilder<CommandSender>.resetCommand(fixed: Currency?) = subcommand(
     name = "reset",
@@ -52,16 +51,13 @@ private fun CommandContext<CommandSender>.resetCurrency(fixed: Currency?): Curre
     fixed ?: args.getOrNull(1)?.let { Currencies.getByID(it.lowercase()) } ?: fail("invalid-currency")
 
 private fun CommandContext<CommandSender>.resetAllPlayers(currency: Currency) {
-    forEachSavedProfile(plugin) { uuid ->
-        Bukkit.getOfflinePlayer(uuid).setBalance(currency, currency.default)
-    }.thenRun {
-        plugin.scheduler.global().run {
+    forEachSavedPlayerOwned(
+        plugin,
+        "Failed to reset ${currency.id} for every player",
+        then = {
             sender.sendMessage(
                 currencyMessage("reset-all-currency", currency).withCurrencyPlaceholders(currency.default, currency)
             )
         }
-    }.exceptionally { error ->
-        plugin.logger.log(Level.SEVERE, "Failed to reset ${currency.id} for every player", error)
-        null
-    }
+    ) { player -> player.setBalance(currency, currency.default) }
 }

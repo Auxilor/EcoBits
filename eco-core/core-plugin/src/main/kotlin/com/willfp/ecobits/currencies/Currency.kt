@@ -17,9 +17,9 @@ import wiki.ecohub.core.price.Prices
 import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.data.PersistentDataKeyType
 import wiki.ecohub.data.cache.EcoCache
-import wiki.ecohub.data.playerbase.leaderboard.Leaderboard
-import wiki.ecohub.data.playerbase.leaderboard.Leaderboards
-import wiki.ecohub.data.playerbase.leaderboard.registerStandardPlaceholders
+import wiki.ecohub.modules.leaderboards.Leaderboard
+import wiki.ecohub.modules.leaderboards.Leaderboards
+import wiki.ecohub.modules.leaderboards.registerStandardPlaceholders
 import wiki.ecohub.game.entity.player.profile
 import wiki.ecohub.game.entity.player.runOwnedIfOnline
 import wiki.ecohub.math.formatWithCommas

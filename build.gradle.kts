@@ -1,4 +1,5 @@
 ﻿import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import wiki.ecohub.gradle.modules.EcoModulesExtension
 
 plugins {
     kotlin("jvm") version "2.3.0"
@@ -6,6 +7,7 @@ plugins {
     id("java-library")
     id("maven-publish")
     id("com.gradleup.shadow") version "9.3.1"
+    id("wiki.ecohub.eco-modules") version "1.0.0"
 }
 
 group = "com.willfp"
@@ -91,6 +93,11 @@ allprojects {
     apply(plugin = "kotlin")
     apply(plugin = "maven-publish")
     apply(plugin = "com.gradleup.shadow")
+    apply(plugin = "wiki.ecohub.eco-modules")
+
+    configure<EcoModulesExtension> {
+        use("leaderboards")
+    }
 
     repositories {
         mavenCentral()

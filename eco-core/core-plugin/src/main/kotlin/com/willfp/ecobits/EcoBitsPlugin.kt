@@ -7,7 +7,7 @@ import com.willfp.ecobits.integrations.IntegrationVault
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.stdlib.ClassUtils
-import wiki.ecohub.data.playerbase.leaderboard.Leaderboards
+import wiki.ecohub.modules.leaderboards.Leaderboards
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 
 internal lateinit var plugin: EcoBitsPlugin

@@ -7,7 +7,6 @@ import com.willfp.ecobits.commands.dynamicCurrencyCommand
 import com.willfp.ecobits.events.CurrencyGainEvent
 import com.willfp.ecobits.integrations.IntegrationVault
 import com.willfp.ecobits.plugin
-import com.willfp.ecobits.runOwnedIfOnline
 import net.milkbowl.vault.economy.Economy
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
@@ -22,6 +21,7 @@ import wiki.ecohub.data.playerbase.leaderboard.Leaderboard
 import wiki.ecohub.data.playerbase.leaderboard.Leaderboards
 import wiki.ecohub.data.playerbase.leaderboard.registerStandardPlaceholders
 import wiki.ecohub.game.entity.player.profile
+import wiki.ecohub.game.entity.player.runOwnedIfOnline
 import wiki.ecohub.math.formatWithCommas
 import wiki.ecohub.ui.placeholder.PlaceholderManager
 import wiki.ecohub.ui.placeholder.type.PlayerPlaceholder
@@ -366,7 +366,7 @@ fun OfflinePlayer.changeBalance(currency: Currency, change: (BigDecimal) -> BigD
 
     if (newBalance > previousBalance) {
         // Listeners act on the player, whose region the caller may not own on Folia.
-        this.runOwnedIfOnline {
+        this.runOwnedIfOnline(plugin) {
             Bukkit.getPluginManager().callEvent(
                 CurrencyGainEvent(this, currency, newBalance - previousBalance, newBalance)
             )
@@ -408,7 +408,7 @@ fun OfflinePlayer.payBalance(recipient: OfflinePlayer, currency: Currency, amoun
     }
 
     if (result == PaymentResult.PAID) {
-        recipient.runOwnedIfOnline {
+        recipient.runOwnedIfOnline(plugin) {
             Bukkit.getPluginManager().callEvent(CurrencyGainEvent(recipient, currency, amount, recipientBalance))
         }
     }

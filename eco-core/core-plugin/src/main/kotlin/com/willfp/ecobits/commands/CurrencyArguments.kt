@@ -5,8 +5,6 @@ import com.willfp.ecobits.currencies.Currency
 import com.willfp.ecobits.currencies.getCurrencyMessage
 import com.willfp.ecobits.currencies.hasDecimals
 import com.willfp.ecobits.currencies.numOfDecimals
-import org.bukkit.Bukkit
-import org.bukkit.OfflinePlayer
 import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.ui.text.StringUtils
 import java.math.BigDecimal
@@ -18,20 +16,6 @@ internal val amountCompletions = listOf("1", "2", "3", "4", "5")
  * is bound to [fixed].
  */
 internal fun amountIndex(fixed: Currency?): Int = if (fixed == null) 2 else 1
-
-/**
- * The player named by argument 0, if they are online or have joined before.
- */
-internal fun CommandContext<*>.knownPlayer(): OfflinePlayer {
-    @Suppress("DEPRECATION")
-    val player = Bukkit.getOfflinePlayer(argument(0, "must-specify-player"))
-
-    if (!player.hasPlayedBefore() && !player.isOnline) {
-        fail("invalid-player")
-    }
-
-    return player
-}
 
 /**
  * [fixed], or the currency named by argument [index], passing [filter].

@@ -8,6 +8,7 @@ import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.core.command.knownPlayer
 import wiki.ecohub.data.playerbase.forEachSavedProfile
 import wiki.ecohub.game.entity.player.PlayerUtils
 import java.util.logging.Level
@@ -34,7 +35,7 @@ internal fun CommandBuilder<CommandSender>.resetCommand(fixed: Currency?) = subc
 }
 
 private fun CommandContext<CommandSender>.resetPlayer(fixed: Currency?) {
-    val player = knownPlayer()
+    val player = knownPlayer(0)
     val currency = resetCurrency(fixed)
 
     player.setBalance(currency, currency.default)

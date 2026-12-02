@@ -1,13 +1,18 @@
 package com.willfp.ecobits.commands
 
 import com.willfp.ecobits.EcoBitsPlugin
+import com.willfp.ecobits.currencies.Currencies
 import com.willfp.ecobits.currencies.Currency
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.command
+import wiki.ecohub.core.command.reloadSubcommand
 
 internal fun EcoBitsPlugin.ecoBitsCommand() = command(name = "ecobits", permission = "ecobits.command.ecobits") {
-    reloadCommand()
+    reloadSubcommand(
+        "ecobits.command.reload",
+        "count" to { Currencies.values().size }
+    )
     currencySubcommands(null)
 }
 

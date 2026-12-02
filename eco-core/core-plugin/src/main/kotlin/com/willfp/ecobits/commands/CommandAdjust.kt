@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.core.command.CommandFailure
+import wiki.ecohub.core.command.knownPlayer
 import wiki.ecohub.game.entity.player.PlayerUtils
 import java.math.BigDecimal
 
@@ -40,7 +41,7 @@ internal fun CommandBuilder<CommandSender>.adjustCommand(
 }
 
 private fun CommandContext<CommandSender>.adjust(fixed: Currency?, negative: Boolean): Adjustment {
-    val player = knownPlayer()
+    val player = knownPlayer(0)
     val currency = currency(fixed, 1)
     val amount = amount(currency, amountIndex(fixed), positive = true)
 

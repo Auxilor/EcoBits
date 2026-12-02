@@ -6,6 +6,7 @@ import com.willfp.ecobits.currencies.getBalance
 import com.willfp.ecobits.currencies.withCurrencyPlaceholders
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.knownPlayer
 import wiki.ecohub.game.entity.player.PlayerUtils
 
 internal fun CommandBuilder<CommandSender>.getCommand(fixed: Currency?) = subcommand(
@@ -13,7 +14,7 @@ internal fun CommandBuilder<CommandSender>.getCommand(fixed: Currency?) = subcom
     permission = "ecobits.command.get"
 ) {
     executes {
-        val player = knownPlayer()
+        val player = knownPlayer(0)
         val currency = currency(fixed, 1)
 
         sender.sendMessage(

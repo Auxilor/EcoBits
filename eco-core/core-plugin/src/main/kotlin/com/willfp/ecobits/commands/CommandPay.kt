@@ -6,11 +6,11 @@ import com.willfp.ecobits.currencies.PaymentResult
 import com.willfp.ecobits.currencies.getCurrencyMessage
 import com.willfp.ecobits.currencies.payBalance
 import com.willfp.ecobits.currencies.withCurrencyPlaceholders
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.core.command.knownPlayer
 import wiki.ecohub.game.entity.player.PlayerUtils
 
 internal fun CommandBuilder<CommandSender>.payCommand(fixed: Currency?) = playerSubcommand(
@@ -27,10 +27,9 @@ internal fun CommandBuilder<CommandSender>.payCommand(fixed: Currency?) = player
 }
 
 internal fun CommandContext<Player>.pay(fixed: Currency?) {
-    @Suppress("DEPRECATION")
-    val recipient = Bukkit.getOfflinePlayer(argument(0, "must-specify-player"))
+    val recipient = knownPlayer(0)
 
-    if (!recipient.hasPlayedBefore() && !recipient.isOnline || recipient.uniqueId == sender.uniqueId) {
+    if (recipient.uniqueId == sender.uniqueId) {
         fail("invalid-player")
     }
 

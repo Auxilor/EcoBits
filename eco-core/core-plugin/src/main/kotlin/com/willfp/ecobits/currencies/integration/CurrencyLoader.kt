@@ -7,7 +7,6 @@ import com.willfp.ecobits.currencies.model.CurrencyLimits
 import com.willfp.ecobits.currencies.model.CurrencyOptions
 import com.willfp.ecobits.currencies.service.Currency
 import wiki.ecohub.config.Config
-import java.text.DecimalFormat
 
 /** Reads the `currencies` list in `config.yml`. */
 class CurrencyLoader(
@@ -23,7 +22,7 @@ class CurrencyLoader(
         return Currency(
             id = config.getString("id"),
             display = display(config),
-            limits = limits,
+            rules = limits,
             options = options,
             key = keys.balance(config.getString("id"), options.isLocal, limits.default)
         )
@@ -36,8 +35,8 @@ class CurrencyLoader(
         template = config.getFormattedString("format"),
         shortTemplate = config.getFormattedString("format-short"),
         amounts = AmountFormat(
-            decimalFormat = DecimalFormat(config.getString("decimal-format")),
-            shortDecimalFormat = DecimalFormat(config.getString("decimal-format-short")),
+            decimalPattern = config.getString("decimal-format"),
+            shortDecimalPattern = config.getString("decimal-format-short"),
             shortcuts = settings.shortcuts
         )
     )

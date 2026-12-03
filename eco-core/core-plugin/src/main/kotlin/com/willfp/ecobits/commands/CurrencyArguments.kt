@@ -33,7 +33,7 @@ internal fun CommandContext<*>.amount(currency: Currency, index: Int, positive: 
         ?.takeIf { !positive || it.signum() > 0 }
         ?: fail("invalid-amount")
 
-    if (!currency.limits.accepts(amount)) {
+    if (!currency.rules.accepts(amount)) {
         fail("invalid-amount")
     }
 

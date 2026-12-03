@@ -5,16 +5,16 @@ import com.willfp.ecobits.currencies.model.CurrencyDisplay
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
-import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 class CurrencyDisplayTest {
     private val symbols = DecimalFormatSymbols(Locale.ROOT)
     private val amounts = AmountFormat(
-        decimalFormat = DecimalFormat("0.00", symbols),
-        shortDecimalFormat = DecimalFormat("0.#", symbols),
-        shortcuts = listOf("", "k", "M")
+        decimalPattern = "0.00",
+        shortDecimalPattern = "0.#",
+        shortcuts = listOf("", "k", "M"),
+        symbols = symbols
     )
     private val display = CurrencyDisplay(
         name = "Gems",

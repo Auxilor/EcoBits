@@ -15,8 +15,10 @@ import com.willfp.ecobits.currencies.integration.PriceFactoryRegistrar
 import com.willfp.ecobits.currencies.integration.TopPlaceholder
 import com.willfp.ecobits.currencies.integration.VaultRegistrar
 import com.willfp.ecobits.currencies.service.BalanceService
-import com.willfp.ecobits.currencies.service.CurrencyGainEvents
+import com.willfp.ecobits.currencies.service.CurrencyBalanceEvents
 import com.willfp.ecobits.currencies.service.CurrencyService
+import com.willfp.ecobits.currencies.service.EcoSavedPlayers
+import com.willfp.ecobits.currencies.service.LeaderboardService
 import com.willfp.ecobits.currencies.service.ProfileBalanceStore
 import com.willfp.ecobits.currencies.ui.CurrencyMessages
 import org.bukkit.plugin.ServicePriority
@@ -31,8 +33,13 @@ class EcoBitsPlugin : EcoPlugin() {
     private val placeholderRegistrar = PlaceholderRegistrar(this)
     private val loader = CurrencyLoader(BalanceKeys(this, settings.serverId), settings)
 
-    private val currencies = CurrencyService()
-    private val balances = BalanceService(ProfileBalanceStore(), CurrencyGainEvents(this))
+    private val currencies = CurrencyService(settings)
+    private val balances = BalanceService(
+        ProfileBalanceStore(),
+        CurrencyBalanceEvents(this),
+        EcoSavedPlayers(this),
+        currencies::resolve
+    )
 
     private val leaderboards = LeaderboardRegistrar(this, settings)
     private val prices = PriceFactoryRegistrar(balances)
@@ -53,7 +60,11 @@ class EcoBitsPlugin : EcoPlugin() {
         TopPlaceholder(this, currencies, balances, leaderboards, settings)
     )
 
-    private val api = EcoBitsServices(currencies)
+    private val api = EcoBitsServices(
+        currencies = currencies,
+        balances = balances,
+        leaderboards = LeaderboardService(leaderboards, settings, currencies::resolve)
+    )
 
     override fun handleLoad() {
         if (vault.detect()) {

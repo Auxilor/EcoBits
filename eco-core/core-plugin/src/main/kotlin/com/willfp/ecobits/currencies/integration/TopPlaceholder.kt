@@ -1,8 +1,8 @@
 package com.willfp.ecobits.currencies.integration
 
+import com.willfp.ecobits.api.currency.BalanceStyle
 import com.willfp.ecobits.currencies.service.BalanceService
 import com.willfp.ecobits.currencies.service.CurrencyService
-import com.willfp.ecobits.currencies.ui.BalanceFormats
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.ui.placeholder.PlaceholderContext
@@ -41,9 +41,12 @@ class TopPlaceholder(
         return when {
             player == null -> settings.emptyPosition
             matcher.group("type") == "name" -> PlayerUtils.getSavedDisplayName(player)
-            else -> BalanceFormats.format(matcher.group("format"), balances.getBalance(player, currency), currency)
+            else -> currency.format(balances.getBalance(player, currency), styleOf(matcher.group("format")))
         }
     }
+
+    private fun styleOf(suffix: String?): BalanceStyle =
+        BalanceStyle.entries.firstOrNull { it.suffix == suffix } ?: BalanceStyle.PLAIN
 
     private companion object {
         val PATTERN: Pattern = Pattern.compile(

@@ -48,7 +48,11 @@ private fun CommandContext<CommandSender>.adjust(
     val currency = currency(services, fixed, 1)
     val amount = amount(currency, amountIndex(fixed), positive = true)
 
-    services.balances.adjustBalance(player, currency, if (negative) -amount else amount)
+    if (negative) {
+        services.balances.takeBalance(player, currency, amount)
+    } else {
+        services.balances.giveBalance(player, currency, amount)
+    }
 
     return Adjustment(player, currency, amount)
 }

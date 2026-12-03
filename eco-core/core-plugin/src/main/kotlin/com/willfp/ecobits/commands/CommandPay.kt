@@ -1,13 +1,15 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.currencies.model.PaymentResult
+import com.willfp.ecobits.api.balance.PaymentResult
 import com.willfp.ecobits.currencies.service.Currency
+import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.core.command.knownPlayer
 import wiki.ecohub.game.entity.player.PlayerUtils
+import java.math.BigDecimal
 
 internal fun CommandBuilder<CommandSender>.payCommand(services: CurrencyCommandServices, fixed: Currency?) =
     playerSubcommand(
@@ -34,13 +36,21 @@ internal fun CommandContext<Player>.pay(services: CurrencyCommandServices, fixed
     val amount = amount(currency, amountIndex(fixed), positive = true)
     val messages = services.messages
 
-    val result = services.balances.pay(sender, recipient, currency, amount)
-
-    if (result != PaymentResult.PAID) {
-        val key = if (result == PaymentResult.CANNOT_AFFORD) "cannot-afford" else "too-much"
-        sender.sendMessage(messages.message(key, currency))
-        return
+    when (services.balances.pay(sender, recipient, currency, amount)) {
+        PaymentResult.PAID -> notifyPaid(services, recipient, currency, amount)
+        PaymentResult.CANNOT_AFFORD -> sender.sendMessage(messages.message("cannot-afford", currency))
+        PaymentResult.OVER_MAX -> sender.sendMessage(messages.message("too-much", currency))
+        PaymentResult.CANCELLED -> Unit
     }
+}
+
+private fun CommandContext<Player>.notifyPaid(
+    services: CurrencyCommandServices,
+    recipient: OfflinePlayer,
+    currency: Currency,
+    amount: BigDecimal
+) {
+    val messages = services.messages
 
     recipient.player?.sendMessage(
         messages.withAmount(

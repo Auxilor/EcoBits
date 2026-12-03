@@ -1,7 +1,7 @@
 package com.willfp.ecobits.commands
 
 import com.willfp.ecobits.currencies.service.Currency
-import com.willfp.ecobits.currencies.ui.BalanceFormats
+import com.willfp.ecobits.api.currency.BalanceStyle
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.modules.leaderboards.TopListing
@@ -31,7 +31,7 @@ private fun balances(services: CurrencyCommandServices, currency: Currency) = To
 ) { entry ->
     val balance = services.balances.getBalance(entry.player, currency)
 
-    BalanceFormats.suffixes.associate { suffix ->
-        (if (suffix.isEmpty()) "balance" else "balance_$suffix") to BalanceFormats.format(suffix, balance, currency)
+    BalanceStyle.entries.associate { style ->
+        (if (style.suffix.isEmpty()) "balance" else "balance_${style.suffix}") to currency.format(balance, style)
     }
 }

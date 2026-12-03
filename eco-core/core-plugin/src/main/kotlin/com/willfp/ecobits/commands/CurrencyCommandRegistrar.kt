@@ -25,7 +25,7 @@ class CurrencyCommandRegistrar(
         commands.forEach { it.register() }
 
         payShortcut?.unregister()
-        payShortcut = currencies.firstOrNull { it.options.isRegisteredWithVault }
+        payShortcut = services.currencies.getVaultCurrency()
             ?.takeIf { services.settings.isPayCommandEnabled }
             ?.let { payShortcutCommand(it) }
         payShortcut?.register()

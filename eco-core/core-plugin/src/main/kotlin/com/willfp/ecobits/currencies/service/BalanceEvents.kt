@@ -1,0 +1,45 @@
+package com.willfp.ecobits.currencies.service
+
+import com.willfp.ecobits.api.event.CurrencyGainEvent
+import com.willfp.ecobits.api.event.CurrencyLoseEvent
+import com.willfp.ecobits.api.event.CurrencyPayEvent
+import org.bukkit.Bukkit
+import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
+import org.bukkit.event.Event
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.player.runOwnedIfOnline
+import java.math.BigDecimal
+
+/** Told about balance changes, so they can be announced. */
+interface BalanceEvents {
+    /** @return False to stop the payment. */
+    fun paying(payer: Player, recipient: OfflinePlayer, currency: Currency, amount: BigDecimal): Boolean
+
+    fun gained(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal)
+
+    fun lost(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal)
+}
+
+/** Fires the EcoBits events; gains and losses on the player's region, as listeners act on the player. */
+class CurrencyBalanceEvents(private val plugin: EcoPlugin) : BalanceEvents {
+    override fun paying(payer: Player, recipient: OfflinePlayer, currency: Currency, amount: BigDecimal): Boolean {
+        val event = CurrencyPayEvent(payer, recipient, currency, amount)
+        Bukkit.getPluginManager().callEvent(event)
+        return !event.isCancelled
+    }
+
+    override fun gained(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal) {
+        callOwned(player, CurrencyGainEvent(player, currency, amount, newBalance))
+    }
+
+    override fun lost(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal) {
+        callOwned(player, CurrencyLoseEvent(player, currency, amount, newBalance))
+    }
+
+    private fun callOwned(player: OfflinePlayer, event: Event) {
+        player.runOwnedIfOnline(plugin) {
+            Bukkit.getPluginManager().callEvent(event)
+        }
+    }
+}

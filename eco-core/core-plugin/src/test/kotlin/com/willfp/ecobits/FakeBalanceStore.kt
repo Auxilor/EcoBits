@@ -12,7 +12,7 @@ class FakeBalanceStore : BalanceStore {
     private val balances = ConcurrentHashMap<Pair<UUID, String>, BigDecimal>()
 
     override fun read(player: OfflinePlayer, currency: Currency): BigDecimal =
-        balances[player.uniqueId to currency.id] ?: currency.limits.default
+        balances[player.uniqueId to currency.id] ?: currency.rules.default
 
     override fun write(player: OfflinePlayer, currency: Currency, balance: BigDecimal) {
         balances[player.uniqueId to currency.id] = balance

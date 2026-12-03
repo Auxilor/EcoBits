@@ -1,7 +1,7 @@
 package com.willfp.ecobits
 
 import com.willfp.ecobits.currencies.model.CurrencyLimits
-import com.willfp.ecobits.currencies.model.PaymentResult
+import com.willfp.ecobits.api.balance.PaymentResult
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue

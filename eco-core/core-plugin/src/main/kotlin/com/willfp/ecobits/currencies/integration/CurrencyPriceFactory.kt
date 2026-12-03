@@ -1,6 +1,6 @@
 package com.willfp.ecobits.currencies.integration
 
-import com.willfp.ecobits.currencies.service.BalanceService
+import com.willfp.ecobits.api.balance.BalancesManager
 import com.willfp.ecobits.currencies.service.Currency
 import org.bukkit.entity.Player
 import wiki.ecohub.core.price.Price
@@ -13,7 +13,7 @@ import java.util.WeakHashMap
 /** Lets eco prices be paid in a currency, under its id. */
 class CurrencyPriceFactory(
     private val currency: Currency,
-    private val balances: BalanceService
+    private val balances: BalancesManager
 ) : PriceFactory {
     override fun getNames() = listOf(currency.id)
 
@@ -30,10 +30,10 @@ class CurrencyPriceFactory(
             balances.getBalance(player, currency).toDouble() >= getValue(player, multiplier)
 
         override fun pay(player: Player, multiplier: Double) =
-            balances.adjustBalance(player, currency, -getValue(player, multiplier).toBigDecimal())
+            balances.takeBalance(player, currency, getValue(player, multiplier).toBigDecimal())
 
         override fun giveTo(player: Player, multiplier: Double) =
-            balances.adjustBalance(player, currency, getValue(player, multiplier).toBigDecimal())
+            balances.giveBalance(player, currency, getValue(player, multiplier).toBigDecimal())
 
         override fun getValue(player: Player, multiplier: Double) =
             value(baseContext.copyWithPlayer(player)) * getMultiplier(player) * multiplier

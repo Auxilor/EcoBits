@@ -1,6 +1,6 @@
 package com.willfp.ecobits.currencies.integration
 
-import com.willfp.ecobits.currencies.service.BalanceService
+import com.willfp.ecobits.api.balance.BalancesManager
 import com.willfp.ecobits.currencies.service.Currency
 import net.milkbowl.vault.economy.Economy
 import org.bukkit.plugin.ServicePriority
@@ -10,7 +10,7 @@ import wiki.ecohub.core.stdlib.ClassUtils
 /** Owns the Vault economy of every currency with `vault: true`. Does nothing without Vault. */
 class VaultRegistrar(
     private val plugin: EcoPlugin,
-    private val balances: BalanceService
+    private val balances: BalancesManager
 ) {
     @Volatile
     var isVaultPresent: Boolean = false

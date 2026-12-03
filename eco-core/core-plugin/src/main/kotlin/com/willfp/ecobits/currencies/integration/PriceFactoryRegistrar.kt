@@ -1,11 +1,11 @@
 package com.willfp.ecobits.currencies.integration
 
-import com.willfp.ecobits.currencies.service.BalanceService
+import com.willfp.ecobits.api.balance.BalancesManager
 import com.willfp.ecobits.currencies.service.Currency
 import wiki.ecohub.core.price.Prices
 
 /** Owns the price factory of every currency. */
-class PriceFactoryRegistrar(private val balances: BalanceService) {
+class PriceFactoryRegistrar(private val balances: BalancesManager) {
     private var factories = emptyList<CurrencyPriceFactory>()
 
     fun update(currencies: List<Currency>) {

@@ -6,7 +6,6 @@ import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.core.command.knownPlayer
-import wiki.ecohub.data.playerbase.forEachSavedPlayerOwned
 import wiki.ecohub.game.entity.player.PlayerUtils
 
 internal fun CommandBuilder<CommandSender>.resetCommand(services: CurrencyCommandServices, fixed: Currency?) =
@@ -34,9 +33,9 @@ internal fun CommandBuilder<CommandSender>.resetCommand(services: CurrencyComman
 private fun CommandContext<CommandSender>.resetPlayer(services: CurrencyCommandServices, fixed: Currency?) {
     val player = knownPlayer(0)
     val currency = resetCurrency(services, fixed)
-    val default = currency.limits.default
+    val default = currency.rules.default
 
-    services.balances.setBalance(player, currency, default)
+    services.balances.resetBalance(player, currency)
 
     if (player.name != null) {
         sender.sendMessage(
@@ -54,15 +53,13 @@ private fun CommandContext<CommandSender>.resetCurrency(services: CurrencyComman
     fixed ?: args.getOrNull(1)?.let { services.currencies.getCurrency(it.lowercase()) } ?: fail("invalid-currency")
 
 private fun CommandContext<CommandSender>.resetAllPlayers(services: CurrencyCommandServices, currency: Currency) {
-    val default = currency.limits.default
-
-    forEachSavedPlayerOwned(
-        plugin,
-        "Failed to reset ${currency.id} for every player",
-        then = {
-            sender.sendMessage(
-                services.messages.withAmount(services.messages.raw("reset-all-currency", currency), default, currency)
+    services.balances.resetAllBalances(currency) {
+        sender.sendMessage(
+            services.messages.withAmount(
+                services.messages.raw("reset-all-currency", currency),
+                currency.rules.default,
+                currency
             )
-        }
-    ) { player -> services.balances.setBalance(player, currency, default) }
+        )
+    }
 }

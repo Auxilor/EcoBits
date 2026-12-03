@@ -1,5 +1,6 @@
 package com.willfp.ecobits.currencies.model
 
+import com.willfp.ecobits.api.balance.PaymentResult
 import java.math.BigDecimal
 
 /** The balances and amounts a currency allows. */

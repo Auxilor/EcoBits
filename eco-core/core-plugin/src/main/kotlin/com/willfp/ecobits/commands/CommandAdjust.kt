@@ -1,8 +1,6 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.currencies.Currency
-import com.willfp.ecobits.currencies.adjustBalance
-import com.willfp.ecobits.currencies.withCurrencyPlaceholders
+import com.willfp.ecobits.currencies.service.Currency
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
@@ -18,6 +16,7 @@ private class Adjustment(val player: OfflinePlayer, val currency: Currency, val 
  * give / take, and their silent versions, which send nothing at all.
  */
 internal fun CommandBuilder<CommandSender>.adjustCommand(
+    services: CurrencyCommandServices,
     name: String,
     fixed: Currency?,
     silent: Boolean,
@@ -25,32 +24,40 @@ internal fun CommandBuilder<CommandSender>.adjustCommand(
 ) = subcommand(name = name, permission = "ecobits.command.$name") {
     executes {
         val adjustment = try {
-            adjust(fixed, negative)
+            adjust(services, fixed, negative)
         } catch (failure: CommandFailure) {
             if (silent) null else throw failure
         }
 
         if (adjustment != null && !silent) {
-            notifyAdjusted(adjustment, negative)
+            notifyAdjusted(services, adjustment, negative)
         }
     }
 
     completes {
-        amountCommandCompletions(fixed)
+        amountCommandCompletions(services, fixed)
     }
 }
 
-private fun CommandContext<CommandSender>.adjust(fixed: Currency?, negative: Boolean): Adjustment {
+private fun CommandContext<CommandSender>.adjust(
+    services: CurrencyCommandServices,
+    fixed: Currency?,
+    negative: Boolean
+): Adjustment {
     val player = knownPlayer(0)
-    val currency = currency(fixed, 1)
+    val currency = currency(services, fixed, 1)
     val amount = amount(currency, amountIndex(fixed), positive = true)
 
-    player.adjustBalance(currency, if (negative) -amount else amount)
+    services.balances.adjustBalance(player, currency, if (negative) -amount else amount)
 
     return Adjustment(player, currency, amount)
 }
 
-private fun CommandContext<CommandSender>.notifyAdjusted(adjustment: Adjustment, negative: Boolean) {
+private fun CommandContext<CommandSender>.notifyAdjusted(
+    services: CurrencyCommandServices,
+    adjustment: Adjustment,
+    negative: Boolean
+) {
     val (senderKey, playerKey) = if (negative) {
         "took-currency" to "lost-currency"
     } else {
@@ -59,13 +66,18 @@ private fun CommandContext<CommandSender>.notifyAdjusted(adjustment: Adjustment,
 
     val player = adjustment.player
     val currency = adjustment.currency
+    val messages = services.messages
 
     sender.sendMessage(
-        currencyMessage(senderKey, currency)
-            .withCurrencyPlaceholders(adjustment.amount, currency, PlayerUtils.getSavedDisplayName(player))
+        messages.withAmount(
+            messages.raw(senderKey, currency),
+            adjustment.amount,
+            currency,
+            PlayerUtils.getSavedDisplayName(player)
+        )
     )
 
     player.player?.sendMessage(
-        currencyMessage(playerKey, currency).withCurrencyPlaceholders(adjustment.amount, currency)
+        messages.withAmount(messages.raw(playerKey, currency), adjustment.amount, currency)
     )
 }

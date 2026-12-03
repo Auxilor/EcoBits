@@ -1,6 +1,5 @@
-package com.willfp.ecobits.events
+package com.willfp.ecobits.currencies.service
 
-import com.willfp.ecobits.currencies.Currency
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.event.Event

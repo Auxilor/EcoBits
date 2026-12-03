@@ -1,69 +1,101 @@
 package com.willfp.ecobits
 
+import com.willfp.ecobits.api.EcoBitsApi
+import com.willfp.ecobits.commands.CurrencyCommandRegistrar
+import com.willfp.ecobits.commands.CurrencyCommandServices
 import com.willfp.ecobits.commands.ecoBitsCommand
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.EcoBitsTopPlaceholder
-import com.willfp.ecobits.integrations.IntegrationVault
+import com.willfp.ecobits.core.api.EcoBitsServices
+import com.willfp.ecobits.core.persistence.BalanceKeys
+import com.willfp.ecobits.core.placeholders.PlaceholderRegistrar
+import com.willfp.ecobits.currencies.integration.CurrencyLoader
+import com.willfp.ecobits.currencies.integration.CurrencyPlaceholders
+import com.willfp.ecobits.currencies.integration.EcoBitsSettings
+import com.willfp.ecobits.currencies.integration.LeaderboardRegistrar
+import com.willfp.ecobits.currencies.integration.PriceFactoryRegistrar
+import com.willfp.ecobits.currencies.integration.TopPlaceholder
+import com.willfp.ecobits.currencies.integration.VaultRegistrar
+import com.willfp.ecobits.currencies.service.BalanceService
+import com.willfp.ecobits.currencies.service.CurrencyGainEvents
+import com.willfp.ecobits.currencies.service.CurrencyService
+import com.willfp.ecobits.currencies.service.ProfileBalanceStore
+import com.willfp.ecobits.currencies.ui.CurrencyMessages
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.core.Eco
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.core.stdlib.ClassUtils
-import wiki.ecohub.modules.leaderboards.Leaderboards
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 
-internal lateinit var plugin: EcoBitsPlugin
-    private set
-
+/** Composition root: wiring only. */
 class EcoBitsPlugin : EcoPlugin() {
-    val serverID = configYml.getString("server-id")
+    private val settings = EcoBitsSettings(this)
+    private val placeholderRegistrar = PlaceholderRegistrar(this)
+    private val loader = CurrencyLoader(BalanceKeys(this, settings.serverId), settings)
 
-    val shortcuts = configYml.getStrings("shortcuts")
+    private val currencies = CurrencyService()
+    private val balances = BalanceService(ProfileBalanceStore(), CurrencyGainEvents(this))
 
-    init {
-        plugin = this
-    }
+    private val leaderboards = LeaderboardRegistrar(this, settings)
+    private val prices = PriceFactoryRegistrar(balances)
+    private val vault = VaultRegistrar(this, balances)
+
+    private val commandServices = CurrencyCommandServices(
+        currencies,
+        balances,
+        leaderboards,
+        CurrencyMessages(this),
+        settings
+    )
+    private val currencyCommands = CurrencyCommandRegistrar(this, commandServices)
+
+    private val placeholders = CurrencyPlaceholders(
+        currencies,
+        balances,
+        TopPlaceholder(this, currencies, balances, leaderboards, settings)
+    )
+
+    private val api = EcoBitsServices(currencies)
 
     override fun handleLoad() {
-        // Initial preload for Vault
-        if (ClassUtils.exists("net.milkbowl.vault.economy.Economy")) {
-            IntegrationVault.isVaultPresent = true
-            Currencies.update()
+        if (vault.detect()) {
+            loadCurrencies()
         }
     }
 
     override fun handleEnable() {
-        EcoBitsTopPlaceholder.register()
+        server.servicesManager.register(EcoBitsApi::class.java, api, this, ServicePriority.Normal)
     }
 
     override fun handleReload() {
-        // Registration is keyed plugin:id, so a currency removed from the config would otherwise
-        // leave a dead leaderboard behind, still being refreshed, on every reload.
-        Leaderboards.unregisterAll(this)
-
-        Currencies.update()
-
-        // Registered here, after the currencies have been rebuilt, rather than from the Currency
-        // constructor: a leaderboard registered there would be deleted by the unregisterAll above.
-        for (currency in Currencies.values()) {
-            currency.registerLeaderboard()
-        }
+        loadCurrencies()
+        leaderboards.register(currencies.getCurrencies())
     }
 
-    override fun loadPluginCommands(): List<EcoCommand> {
-        return listOf(
-            ecoBitsCommand()
-        )
-    }
+    override fun loadPluginCommands(): List<EcoCommand> = listOf(ecoBitsCommand(commandServices))
 
     override fun getCustomCharts() = listOf(
-        EcoMetricsChart.SingleLine("total_currencies") { Currencies.values().size },
-        EcoMetricsChart.SingleLine("vault_currencies") { Currencies.values().count { it.isRegisteredWithVault } },
-        EcoMetricsChart.SingleLine("payable_currencies") { Currencies.values().count { it.isPayable } },
+        EcoMetricsChart.SingleLine("total_currencies") { currencies.getCurrencies().size },
+        EcoMetricsChart.SingleLine("vault_currencies") {
+            currencies.getCurrencies().count { it.options.isRegisteredWithVault }
+        },
+        EcoMetricsChart.SingleLine("payable_currencies") { currencies.getCurrencies().count { it.options.isPayable } },
         EcoMetricsChart.SimplePie("leaderboard_enabled") {
-            if (configYml.getBool("leaderboard.enabled")) "enabled" else "disabled"
+            if (settings.isLeaderboardEnabled) "enabled" else "disabled"
         },
         EcoMetricsChart.SimplePie("vault_present") {
-            if (IntegrationVault.isVaultPresent) "present" else "absent"
+            if (vault.isVaultPresent) "present" else "absent"
         }
     )
-}
 
+    private fun loadCurrencies() {
+        Eco.get().beginCommandBatch()
+        try {
+            currencies.replace(loader.loadAll(configYml))
+            prices.update(currencies.getCurrencies())
+            vault.update(currencies.getCurrencies())
+            currencyCommands.update(currencies.getCurrencies())
+            placeholderRegistrar.registerAll(listOf(placeholders))
+        } finally {
+            Eco.get().endCommandBatch()
+        }
+    }
+}

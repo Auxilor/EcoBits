@@ -1,12 +1,7 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.Currency
-import com.willfp.ecobits.currencies.getCurrencyMessage
-import com.willfp.ecobits.currencies.hasDecimals
-import com.willfp.ecobits.currencies.numOfDecimals
+import com.willfp.ecobits.currencies.service.Currency
 import wiki.ecohub.core.command.CommandContext
-import wiki.ecohub.ui.text.StringUtils
 import java.math.BigDecimal
 
 internal val amountCompletions = listOf("1", "2", "3", "4", "5")
@@ -21,11 +16,12 @@ internal fun amountIndex(fixed: Currency?): Int = if (fixed == null) 2 else 1
  * [fixed], or the currency named by argument [index], passing [filter].
  */
 internal fun CommandContext<*>.currency(
+    services: CurrencyCommandServices,
     fixed: Currency?,
     index: Int,
     filter: (Currency) -> Boolean = { true }
 ): Currency {
-    val currency = fixed ?: Currencies.getByID(argument(index, "must-specify-currency").lowercase())
+    val currency = fixed ?: services.currencies.getCurrency(argument(index, "must-specify-currency").lowercase())
     return currency?.takeIf(filter) ?: fail("invalid-currency")
 }
 
@@ -37,13 +33,7 @@ internal fun CommandContext<*>.amount(currency: Currency, index: Int, positive: 
         ?.takeIf { !positive || it.signum() > 0 }
         ?: fail("invalid-amount")
 
-    if (amount.hasDecimals() && !currency.isDecimal) {
-        fail("invalid-amount")
-    }
-
-    val maxDecimals = currency.maxDecimals
-
-    if (currency.isDecimal && maxDecimals != null && amount.numOfDecimals() > maxDecimals) {
+    if (!currency.limits.accepts(amount)) {
         fail("invalid-amount")
     }
 
@@ -51,20 +41,23 @@ internal fun CommandContext<*>.amount(currency: Currency, index: Int, positive: 
 }
 
 /**
- * The lang message [key] for [currency], placeholders left untranslated.
+ * The ids of [currencies], every currency by default.
  */
-internal fun CommandContext<*>.currencyMessage(key: String, currency: Currency): String =
-    plugin.langYml.getCurrencyMessage(key, currency, StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
+internal fun currencyIds(
+    services: CurrencyCommandServices,
+    currencies: List<Currency> = services.currencies.getCurrencies()
+): List<String> = currencies.map { it.id }
 
 /**
  * Completions for `<player> [currency] <amount>`.
  */
 internal fun CommandContext<*>.amountCommandCompletions(
+    services: CurrencyCommandServices,
     fixed: Currency?,
-    currencies: List<Currency> = Currencies.values()
+    currencies: List<Currency> = services.currencies.getCurrencies()
 ): List<String> = when {
     args.size == 1 -> playerNames()
-    fixed == null && args.size == 2 -> currencies.map { it.id }
+    fixed == null && args.size == 2 -> currencyIds(services, currencies)
     args.size == amountIndex(fixed) + 1 -> amountCompletions
     else -> emptyList()
 }

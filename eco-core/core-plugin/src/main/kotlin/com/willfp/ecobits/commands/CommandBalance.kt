@@ -1,48 +1,28 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.Currency
-import com.willfp.ecobits.currencies.decimalFormat
-import com.willfp.ecobits.currencies.decimalFormatShort
-import com.willfp.ecobits.currencies.format
-import com.willfp.ecobits.currencies.formatShort
-import com.willfp.ecobits.currencies.getBalance
-import com.willfp.ecobits.currencies.getCurrencyMessage
-import com.willfp.ecobits.plugin
+import com.willfp.ecobits.currencies.service.Currency
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
-import wiki.ecohub.game.entity.player.PlayerUtils
-import wiki.ecohub.ui.text.StringUtils
 
-internal fun CommandBuilder<CommandSender>.balanceCommand(fixed: Currency?) = playerSubcommand(
-    name = "balance",
-    permission = "ecobits.command.balance"
-) {
-    executes {
-        sendBalance(sender, currency(fixed, 0))
-    }
+internal fun CommandBuilder<CommandSender>.balanceCommand(services: CurrencyCommandServices, fixed: Currency?) =
+    playerSubcommand(
+        name = "balance",
+        permission = "ecobits.command.balance"
+    ) {
+        executes {
+            sendBalance(services, sender, currency(services, fixed, 0))
+        }
 
-    completes {
-        if (fixed == null && args.size == 1) {
-            Currencies.values().map { it.id }
-        } else {
-            emptyList()
+        completes {
+            if (fixed == null && args.size == 1) {
+                currencyIds(services)
+            } else {
+                emptyList()
+            }
         }
     }
-}
 
-internal fun sendBalance(player: Player, currency: Currency) {
-    val balance = player.getBalance(currency)
-
-    player.sendMessage(
-        plugin.langYml.getCurrencyMessage("balance", currency, StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
-            .replace(oldValue = "%player%", newValue = PlayerUtils.getSavedDisplayName(player))
-            .replace(oldValue = "%amount%", newValue = balance.decimalFormat(currency))
-            .replace(oldValue = "%amount_short%", newValue = balance.decimalFormatShort(currency))
-            .replace(oldValue = "%amount_formatted%", newValue = balance.format(currency))
-            .replace(oldValue = "%amount_formatted_short%", newValue = balance.formatShort(currency))
-            .replace(oldValue = "%currency%", newValue = currency.name)
-            .replace(oldValue = "%currency_symbol%", newValue = currency.symbol)
-    )
+internal fun sendBalance(services: CurrencyCommandServices, player: Player, currency: Currency) {
+    player.sendMessage(services.messages.balance(player, services.balances.getBalance(player, currency), currency))
 }

@@ -1,25 +1,23 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.Currency
-import com.willfp.ecobits.currencies.getBalance
-import com.willfp.ecobits.currencies.withCurrencyPlaceholders
+import com.willfp.ecobits.currencies.service.Currency
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.knownPlayer
 import wiki.ecohub.game.entity.player.PlayerUtils
 
-internal fun CommandBuilder<CommandSender>.getCommand(fixed: Currency?) = subcommand(
+internal fun CommandBuilder<CommandSender>.getCommand(services: CurrencyCommandServices, fixed: Currency?) = subcommand(
     name = "get",
     permission = "ecobits.command.get"
 ) {
     executes {
         val player = knownPlayer(0)
-        val currency = currency(fixed, 1)
+        val currency = currency(services, fixed, 1)
 
         sender.sendMessage(
-            currencyMessage("other-balance", currency).withCurrencyPlaceholders(
-                player.getBalance(currency),
+            services.messages.withAmount(
+                services.messages.raw("other-balance", currency),
+                services.balances.getBalance(player, currency),
                 currency,
                 PlayerUtils.getSavedDisplayName(player)
             )
@@ -29,7 +27,7 @@ internal fun CommandBuilder<CommandSender>.getCommand(fixed: Currency?) = subcom
     completes {
         when {
             args.size == 1 -> playerNames()
-            fixed == null && args.size == 2 -> Currencies.values().map { it.id }
+            fixed == null && args.size == 2 -> currencyIds(services)
             else -> emptyList()
         }
     }

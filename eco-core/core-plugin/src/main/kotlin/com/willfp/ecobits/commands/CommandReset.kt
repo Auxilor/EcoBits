@@ -1,9 +1,6 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.Currency
-import com.willfp.ecobits.currencies.setBalance
-import com.willfp.ecobits.currencies.withCurrencyPlaceholders
+import com.willfp.ecobits.currencies.service.Currency
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
@@ -12,52 +9,60 @@ import wiki.ecohub.core.command.knownPlayer
 import wiki.ecohub.data.playerbase.forEachSavedPlayerOwned
 import wiki.ecohub.game.entity.player.PlayerUtils
 
-internal fun CommandBuilder<CommandSender>.resetCommand(fixed: Currency?) = subcommand(
-    name = "reset",
-    permission = "ecobits.command.reset"
-) {
-    executes {
-        if (argument(0, "must-specify-player").equals("all", true)) {
-            resetAllPlayers(resetCurrency(fixed))
-        } else {
-            resetPlayer(fixed)
+internal fun CommandBuilder<CommandSender>.resetCommand(services: CurrencyCommandServices, fixed: Currency?) =
+    subcommand(
+        name = "reset",
+        permission = "ecobits.command.reset"
+    ) {
+        executes {
+            if (argument(0, "must-specify-player").equals("all", true)) {
+                resetAllPlayers(services, resetCurrency(services, fixed))
+            } else {
+                resetPlayer(services, fixed)
+            }
+        }
+
+        completes {
+            when {
+                args.size == 1 -> Bukkit.getOfflinePlayers().mapNotNull { it.name } + "all"
+                fixed == null && args.size == 2 -> currencyIds(services)
+                else -> emptyList()
+            }
         }
     }
 
-    completes {
-        when {
-            args.size == 1 -> Bukkit.getOfflinePlayers().mapNotNull { it.name } + "all"
-            fixed == null && args.size == 2 -> Currencies.values().map { it.id }
-            else -> emptyList()
-        }
-    }
-}
-
-private fun CommandContext<CommandSender>.resetPlayer(fixed: Currency?) {
+private fun CommandContext<CommandSender>.resetPlayer(services: CurrencyCommandServices, fixed: Currency?) {
     val player = knownPlayer(0)
-    val currency = resetCurrency(fixed)
+    val currency = resetCurrency(services, fixed)
+    val default = currency.limits.default
 
-    player.setBalance(currency, currency.default)
+    services.balances.setBalance(player, currency, default)
 
     if (player.name != null) {
         sender.sendMessage(
-            currencyMessage("reset-currency", currency)
-                .withCurrencyPlaceholders(currency.default, currency, PlayerUtils.getSavedDisplayName(player))
+            services.messages.withAmount(
+                services.messages.raw("reset-currency", currency),
+                default,
+                currency,
+                PlayerUtils.getSavedDisplayName(player)
+            )
         )
     }
 }
 
-private fun CommandContext<CommandSender>.resetCurrency(fixed: Currency?): Currency =
-    fixed ?: args.getOrNull(1)?.let { Currencies.getByID(it.lowercase()) } ?: fail("invalid-currency")
+private fun CommandContext<CommandSender>.resetCurrency(services: CurrencyCommandServices, fixed: Currency?): Currency =
+    fixed ?: args.getOrNull(1)?.let { services.currencies.getCurrency(it.lowercase()) } ?: fail("invalid-currency")
 
-private fun CommandContext<CommandSender>.resetAllPlayers(currency: Currency) {
+private fun CommandContext<CommandSender>.resetAllPlayers(services: CurrencyCommandServices, currency: Currency) {
+    val default = currency.limits.default
+
     forEachSavedPlayerOwned(
         plugin,
         "Failed to reset ${currency.id} for every player",
         then = {
             sender.sendMessage(
-                currencyMessage("reset-all-currency", currency).withCurrencyPlaceholders(currency.default, currency)
+                services.messages.withAmount(services.messages.raw("reset-all-currency", currency), default, currency)
             )
         }
-    ) { player -> player.setBalance(currency, currency.default) }
+    ) { player -> services.balances.setBalance(player, currency, default) }
 }

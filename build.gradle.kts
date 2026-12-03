@@ -13,7 +13,6 @@ plugins {
 group = "com.willfp"
 version = findProperty("version")!!
 val ecoApiVersion = findProperty("eco-api-version")
-val ecoVersion = findProperty("eco-version")
 
 base {
     archivesName.set(project.name)
@@ -23,6 +22,10 @@ dependencies {
     project.project(project(":eco-core").path).subprojects {
         implementation(this)
     }
+}
+
+configure<EcoModulesExtension> {
+    use("economy", "leaderboards")
 }
 
 publishing {
@@ -70,9 +73,10 @@ afterEvaluate {
     // plain jar, not shadowJar: shadowJar drops META-INF (taking the .kotlin_module
     // with it, which hides every top-level declaration from the Kotlin compiler) and
     // relocates kotlin.* into wiki.ecohub.libs.kotlin, which rewrites @kotlin.Metadata
-    // and makes the whole API read as Java. eco publishes its API the same way.
+    // and makes the whole API read as Java. Only core-api is published: it has no
+    // eco-priv or implementation types on its classpath.
     publishing.publications.named<MavenPublication>("release") {
-        artifact(project(":eco-core:core-plugin").tasks.named<Jar>("jar")) {
+        artifact(project(":eco-core:core-api").tasks.named<Jar>("jar")) {
             classifier = ""
         }
     }
@@ -93,11 +97,6 @@ allprojects {
     apply(plugin = "kotlin")
     apply(plugin = "maven-publish")
     apply(plugin = "com.gradleup.shadow")
-    apply(plugin = "wiki.ecohub.eco-modules")
-
-    configure<EcoModulesExtension> {
-        use("economy", "leaderboards")
-    }
 
     repositories {
         mavenCentral()
@@ -111,11 +110,8 @@ allprojects {
     }
 
     dependencies {
-        compileOnly("wiki.ecohub:eco:$ecoVersion")
         compileOnly("org.jetbrains:annotations:26.1.0")
         compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
-
-        compileOnly("me.clip:placeholderapi:2.11.7")
     }
 
     java {

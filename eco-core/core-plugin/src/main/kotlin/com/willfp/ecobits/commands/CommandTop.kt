@@ -1,16 +1,9 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.Currency
-import com.willfp.ecobits.currencies.decimalFormat
-import com.willfp.ecobits.currencies.decimalFormatShort
-import com.willfp.ecobits.currencies.format
-import com.willfp.ecobits.currencies.formatShort
-import com.willfp.ecobits.currencies.getBalance
-import com.willfp.ecobits.plugin
+import com.willfp.ecobits.currencies.service.Currency
+import com.willfp.ecobits.currencies.ui.BalanceFormats
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
-import wiki.ecohub.math.formatWithCommas
 import wiki.ecohub.modules.leaderboards.TopListing
 import wiki.ecohub.modules.leaderboards.topSubcommand
 
@@ -19,30 +12,26 @@ import wiki.ecohub.modules.leaderboards.topSubcommand
  *
  * Lines show each entry's exact balance, as the entry's double does not round-trip above 2^53.
  */
-internal fun CommandBuilder<CommandSender>.topCommand(fixed: Currency?) {
+internal fun CommandBuilder<CommandSender>.topCommand(services: CurrencyCommandServices, fixed: Currency?) {
     topSubcommand(
         permission = "ecobits.command.top",
         invalidKey = "invalid-currency",
-        ids = { if (fixed == null) Currencies.values().map { it.id } else emptyList() },
-        listing = { id -> if (fixed == null) Currencies.getByID(id.lowercase())?.let(::balances) else null },
-        defaultListing = fixed?.let { { balances(it) } },
-        enabled = { plugin.configYml.getBool("leaderboard.enabled") }
+        ids = { if (fixed == null) currencyIds(services) else emptyList() },
+        listing = { id ->
+            if (fixed == null) services.currencies.getCurrency(id.lowercase())?.let { balances(services, it) } else null
+        },
+        defaultListing = fixed?.let { { balances(services, it) } },
+        enabled = { services.settings.isLeaderboardEnabled }
     )
 }
 
-private fun balances(currency: Currency) = TopListing(
-    currency.leaderboard,
+private fun balances(services: CurrencyCommandServices, currency: Currency) = TopListing(
+    services.leaderboards.find(currency),
     mapOf("currency" to currency.name, "symbol" to currency.symbol)
 ) { entry ->
-    val balance = entry.player.getBalance(currency)
+    val balance = services.balances.getBalance(entry.player, currency)
 
-    mapOf(
-        "balance" to balance.decimalFormat(currency),
-        "balance_short" to balance.decimalFormatShort(currency),
-        "balance_formatted" to balance.format(currency),
-        "balance_formatted_short" to balance.formatShort(currency),
-        "balance_commas" to balance.formatWithCommas(),
-        "balance_raw" to balance.toPlainString(),
-        "balance_integer" to balance.toInt().toString()
-    )
+    BalanceFormats.suffixes.associate { suffix ->
+        (if (suffix.isEmpty()) "balance" else "balance_$suffix") to BalanceFormats.format(suffix, balance, currency)
+    }
 }

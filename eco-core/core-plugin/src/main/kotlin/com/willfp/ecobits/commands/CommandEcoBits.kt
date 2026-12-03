@@ -1,33 +1,33 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.ecobits.EcoBitsPlugin
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.Currency
+import com.willfp.ecobits.currencies.service.Currency
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.command
 import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-internal fun EcoBitsPlugin.ecoBitsCommand() = command(name = "ecobits", permission = "ecobits.command.ecobits") {
-    reloadSubcommand(
-        "ecobits.command.reload",
-        "count" to { Currencies.values().size }
-    )
-    currencySubcommands(null)
-}
+internal fun EcoPlugin.ecoBitsCommand(services: CurrencyCommandServices) =
+    command(name = "ecobits", permission = "ecobits.command.ecobits") {
+        reloadSubcommand(
+            "ecobits.command.reload",
+            "count" to { services.currencies.getCurrencies().size }
+        )
+        currencySubcommands(services, null)
+    }
 
 /**
  * The currency subcommands, bound to [currency] or taking it as an argument when null.
  */
-internal fun CommandBuilder<CommandSender>.currencySubcommands(currency: Currency?) {
-    adjustCommand("give", currency, silent = false, negative = false)
-    adjustCommand("givesilent", currency, silent = true, negative = false)
-    getCommand(currency)
-    setCommand(currency)
-    resetCommand(currency)
-    payCommand(currency)
-    balanceCommand(currency)
-    adjustCommand("take", currency, silent = false, negative = true)
-    adjustCommand("takesilent", currency, silent = true, negative = true)
-    topCommand(currency)
+internal fun CommandBuilder<CommandSender>.currencySubcommands(services: CurrencyCommandServices, currency: Currency?) {
+    adjustCommand(services, "give", currency, silent = false, negative = false)
+    adjustCommand(services, "givesilent", currency, silent = true, negative = false)
+    getCommand(services, currency)
+    setCommand(services, currency)
+    resetCommand(services, currency)
+    payCommand(services, currency)
+    balanceCommand(services, currency)
+    adjustCommand(services, "take", currency, silent = false, negative = true)
+    adjustCommand(services, "takesilent", currency, silent = true, negative = true)
+    topCommand(services, currency)
 }

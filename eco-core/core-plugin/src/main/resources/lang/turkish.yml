@@ -1,0 +1,48 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#9efaff&lEcoBits&r &8» &r"
+  no-permission: "&cBunu yapmak için iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %count% para birimi yüklendi."
+
+  must-specify-player: "&cBir oyuncu belirtmelisin!"
+  invalid-player: "&cGeçersiz oyuncu!"
+  must-specify-currency: "&cBir para birimi belirtmelisin!"
+  invalid-currency: "&cGeçersiz para birimi!"
+  must-specify-amount: "&cBir miktar belirtmelisin!"
+  invalid-amount: "&cGeçersiz miktar!"
+  set-currency: "&f%player%&r bakiyesi &a%amount_formatted%&f olarak ayarlandı!"
+  reset-currency: "&f%player%&r bakiyesi &a%amount_formatted%&f olarak sıfırlandı!"
+  reset-all-currency: "&fTüm oyuncuların&r bakiyesi &a%amount_formatted%&f olarak sıfırlandı!"
+  gave-currency: "&f%player%&r oyuncusuna &a%amount_formatted%&f verildi!"
+  took-currency: "&f%player% oyuncusundan &a%amount_formatted%&r&f alındı!"
+  received-currency: "&f&a%amount_formatted%&f aldın!"
+  lost-currency: "&f&a%amount_formatted%&f kaybettin!"
+  other-balance: "&f%player%&f oyuncusunun &a%amount_formatted%&f bakiyesi var!"
+  balance: "&a%amount_formatted%&r&f bakiyen var!"
+  cannot-afford: "&cBuna gücün yetmiyor!"
+  paid-player: "&f%player%&r oyuncusuna &a%amount_formatted%&f ödedin!"
+  too-much: "&f%player%&r oyuncusuna bu kadar &f%currency%&f ödeyemezsin, zaten çok fazlası var!"
+  received-money: "&f%player% oyuncusundan &a%amount_formatted% &faldın."
+
+# %balance%, %balance_short%, %balance_formatted%, %balance_formatted_short%, %balance_commas%, %balance_integer%
+top-line-format: "%rank%. %player% - %balance_formatted%"
+top:
+  empty-position: "&cYok"
+  format:
+    - "---- %currency% Sıralaması ----"
+    - "%lines%"

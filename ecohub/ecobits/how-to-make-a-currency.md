@@ -76,7 +76,7 @@ The lead fields name the currency and decide how other plugins reach it.
 - id: crystals # Referenced by the Price system and %ecobits_<id>% placeholders
   name: "Crystals" # Display name; fills the %currency% placeholder
   symbol: "❖" # Fills the %symbol% placeholder in format strings
-  prefix: "" # Prefix for this currency's messages; falls back to lang.yml's messages.prefix when blank
+  prefix: "" # Prefix for this currency's messages; falls back to messages.prefix in your language file when blank
 ```
 
 ### Balance limits

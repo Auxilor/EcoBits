@@ -1,0 +1,32 @@
+package com.willfp.ecobits.currencies.model
+
+import java.math.BigDecimal
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+
+/** How a currency writes a bare number, in full and shortened with the configured suffixes. */
+class AmountFormat(
+    /** `decimal-format`, as configured. */
+    val decimalPattern: String,
+    /** `decimal-format-short`, as configured. */
+    val shortDecimalPattern: String,
+    private val shortcuts: List<String>,
+    symbols: DecimalFormatSymbols = DecimalFormatSymbols.getInstance()
+) {
+    private val decimalFormat = DecimalFormat(decimalPattern, symbols)
+
+    private val shortDecimalFormat = DecimalFormat(shortDecimalPattern, symbols)
+
+    fun decimal(amount: BigDecimal): String = decimalFormat.format(amount.stripTrailingZeros())
+
+    fun short(amount: BigDecimal): String {
+        val numValue = amount.toLong()
+        val magnitude = thousandsMagnitude(numValue)
+
+        return if (magnitude in 1 until shortcuts.size) {
+            shortDecimalFormat.format(numValue / thousandsDivisor(magnitude)) + shortcuts[magnitude]
+        } else {
+            shortDecimalFormat.format(numValue)
+        }
+    }
+}

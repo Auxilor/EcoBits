@@ -96,7 +96,7 @@ allprojects {
     apply(plugin = "wiki.ecohub.eco-modules")
 
     configure<EcoModulesExtension> {
-        use("leaderboards")
+        use("economy", "leaderboards")
     }
 
     repositories {

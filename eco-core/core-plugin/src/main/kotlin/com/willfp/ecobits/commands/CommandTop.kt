@@ -4,8 +4,8 @@ import com.willfp.ecobits.currencies.service.Currency
 import com.willfp.ecobits.api.currency.BalanceStyle
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
-import wiki.ecohub.modules.leaderboards.TopListing
-import wiki.ecohub.modules.leaderboards.topSubcommand
+import wiki.ecohub.modules.leaderboards.command.TopListing
+import wiki.ecohub.modules.leaderboards.command.topSubcommand
 
 /**
  * `top [currency] [page]`, the currency taken from [fixed] when it is set.

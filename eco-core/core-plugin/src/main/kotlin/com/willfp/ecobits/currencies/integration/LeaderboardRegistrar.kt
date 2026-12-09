@@ -2,9 +2,9 @@ package com.willfp.ecobits.currencies.integration
 
 import com.willfp.ecobits.currencies.service.Currency
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.leaderboards.Leaderboard
-import wiki.ecohub.modules.leaderboards.Leaderboards
-import wiki.ecohub.modules.leaderboards.registerStandardPlaceholders
+import wiki.ecohub.modules.leaderboards.leaderboard.Leaderboard
+import wiki.ecohub.modules.leaderboards.leaderboard.Leaderboards
+import wiki.ecohub.modules.leaderboards.placeholder.registerStandardPlaceholders
 import java.math.BigDecimal
 
 /** Owns each currency's balance leaderboard and its placeholders. Nothing is registered while leaderboards are off. */

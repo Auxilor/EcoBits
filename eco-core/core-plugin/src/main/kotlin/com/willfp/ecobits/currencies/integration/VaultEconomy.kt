@@ -4,7 +4,7 @@ import com.willfp.ecobits.currencies.model.formatWithExtension
 import com.willfp.ecobits.api.balance.BalancesManager
 import com.willfp.ecobits.currencies.service.Currency
 import org.bukkit.OfflinePlayer
-import wiki.ecohub.modules.economy.VaultEconomyAdapter
+import wiki.ecohub.modules.economy.vault.VaultEconomyAdapter
 import java.math.BigDecimal
 
 /** A currency as a Vault economy. Taking more than the balance, or giving past the maximum, is refused. */

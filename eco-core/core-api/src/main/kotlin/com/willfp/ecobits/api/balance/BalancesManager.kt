@@ -13,6 +13,13 @@ import java.math.BigDecimal
  * goes up or [CurrencyLoseEvent] when it goes down.
  */
 interface BalancesManager {
+    /**
+     * Gets a player's balance.
+     *
+     * @param player The player.
+     * @param currency The currency.
+     * @return The balance.
+     */
     fun getBalance(player: OfflinePlayer, currency: Currency): BigDecimal
 
     /** As `/ecobits set` does, clamped between zero and the maximum. */

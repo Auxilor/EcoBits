@@ -2,7 +2,9 @@ package com.willfp.ecobits.api.balance
 
 import com.willfp.ecobits.api.event.CurrencyPayEvent
 
+/** The outcome of [BalancesManager.pay]. */
 enum class PaymentResult {
+    /** The amount was moved. */
     PAID,
 
     /** The payer has less than the amount. */

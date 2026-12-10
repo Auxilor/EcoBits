@@ -1,9 +1,16 @@
 package com.willfp.ecobits.api.currency
 
+/** Every currency, and the plugin-wide settings in `config.yml`. */
 interface CurrenciesManager {
     /** In the order they are listed in `config.yml`. */
     fun getCurrencies(): List<Currency>
 
+    /**
+     * Gets a currency.
+     *
+     * @param id The currency id.
+     * @return The currency, or null if none has that id.
+     */
     fun getCurrency(id: String): Currency?
 
     /** The first currency with `vault: true`, which the `/pay` shortcut uses; null for none. */

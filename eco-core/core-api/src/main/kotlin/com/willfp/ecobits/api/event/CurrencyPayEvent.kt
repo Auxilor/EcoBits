@@ -13,6 +13,9 @@ import java.math.BigDecimal
  * Fired when [player] pays [recipient], after the command checks and before any balance changes.
  * Cancelling it leaves both balances untouched and sends no message.
  * Asynchronous when fired off a server thread, as Bukkit requires.
+ *
+ * @property recipient The player being paid.
+ * @property amount The amount being paid.
  */
 @Suppress("F010")
 class CurrencyPayEvent(
@@ -31,9 +34,15 @@ class CurrencyPayEvent(
 
     override fun getHandlers(): HandlerList = HANDLERS
 
+    /** Bukkit handler list holder. */
     companion object {
         private val HANDLERS = HandlerList()
 
+        /**
+         * Gets the handlers for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = HANDLERS
     }

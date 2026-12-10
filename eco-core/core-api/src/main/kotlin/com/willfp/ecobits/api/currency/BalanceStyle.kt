@@ -1,7 +1,10 @@
 package com.willfp.ecobits.api.currency
 
 /** The ways a balance is written, by placeholder suffix. */
-enum class BalanceStyle(val suffix: String) {
+enum class BalanceStyle(
+    /** The placeholder suffix, empty for none. */
+    val suffix: String
+) {
     /** `decimal-format`. */
     PLAIN(""),
 
@@ -14,6 +17,7 @@ enum class BalanceStyle(val suffix: String) {
     /** The `format-short` template. */
     FORMATTED_SHORT("formatted_short"),
 
+    /** Digits grouped with commas. */
     COMMAS("commas"),
 
     /** Every digit, no formatting. */

@@ -1,138 +1,75 @@
 package com.willfp.ecobits.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.eco.util.StringUtils
-import com.willfp.eco.util.savedDisplayName
-import com.willfp.ecobits.currencies.Currencies
-import com.willfp.ecobits.currencies.Currency
-import com.willfp.ecobits.currencies.PaymentResult
-import com.willfp.ecobits.currencies.getCurrencyMessage
-import com.willfp.ecobits.currencies.hasDecimals
-import com.willfp.ecobits.currencies.numOfDecimals
-import com.willfp.ecobits.currencies.payBalance
-import com.willfp.ecobits.currencies.withCurrencyPlaceholders
-import com.willfp.ecobits.plugin
-import org.bukkit.Bukkit
+import com.willfp.ecobits.api.balance.PaymentResult
+import com.willfp.ecobits.currencies.service.Currency
+import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.core.command.knownPlayer
+import wiki.ecohub.game.entity.player.PlayerUtils
 import java.math.BigDecimal
 
-class CommandPay(
-    private val currency: Currency? = null
-) : Subcommand(
-    plugin,
-    "pay",
-    "ecobits.command.pay",
-    true
-) {
-    private val argOffset = if (currency == null) 0 else -1
-
-    override fun onExecute(player: Player, args: List<String>) {
-        if (args.isEmpty()) {
-            player.sendMessage(plugin.langYml.getMessage("must-specify-player"))
-            return
+internal fun CommandBuilder<CommandSender>.payCommand(services: CurrencyCommandServices, fixed: Currency?) =
+    playerSubcommand(
+        name = "pay",
+        permission = "ecobits.command.pay"
+    ) {
+        executes {
+            pay(services, fixed)
         }
 
-        @Suppress("DEPRECATION")
-        val recipient = Bukkit.getOfflinePlayer(args[0])
-
-        if ((!recipient.hasPlayedBefore() && !recipient.isOnline) || (recipient.uniqueId == player.uniqueId)) {
-            player.sendMessage(plugin.langYml.getMessage("invalid-player"))
-            return
+        completes {
+            payCompletions(services, fixed)
         }
-
-        if (this.currency == null) {
-            if (args.size < 2) {
-                player.sendMessage(plugin.langYml.getMessage("must-specify-currency"))
-                return
-            }
-        }
-
-        val currency = this.currency ?: Currencies.getByID(args[1].lowercase())
-
-        if (currency == null || !currency.isPayable) {
-            player.sendMessage(plugin.langYml.getMessage("invalid-currency"))
-            return
-        }
-
-        if (args.size < 3 + argOffset) {
-            player.sendMessage(plugin.langYml.getMessage("must-specify-amount"))
-            return
-        }
-
-        val amount = args[2 + argOffset].toBigDecimalOrNull()
-
-        if (amount == null || amount <= BigDecimal.ZERO) {
-            player.sendMessage(plugin.langYml.getMessage("invalid-amount"))
-            return
-        }
-
-        if (amount.hasDecimals() && !currency.isDecimal) {
-            player.sendMessage(plugin.langYml.getMessage("invalid-amount"))
-            return
-        }
-
-        if (currency.maxDecimals != null && amount.numOfDecimals() > currency.maxDecimals && currency.isDecimal) {
-            player.sendMessage(plugin.langYml.getMessage("invalid-amount"))
-            return
-        }
-
-        val result = player.payBalance(recipient, currency, amount)
-
-        if (result != PaymentResult.PAID) {
-            val message = if (result == PaymentResult.CANNOT_AFFORD) "cannot-afford" else "too-much"
-            player.sendMessage(plugin.langYml.getCurrencyMessage(message, currency))
-            return
-        }
-
-        // Send a message to recipient if connected
-        if (recipient.isOnline) {
-            (recipient.player as Player).sendMessage(
-                plugin.langYml.getCurrencyMessage("received-money", currency, StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
-                    .withCurrencyPlaceholders(amount, currency, player.savedDisplayName)
-            )
-        }
-
-        player.sendMessage(
-            plugin.langYml.getCurrencyMessage("paid-player", currency, StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
-                .withCurrencyPlaceholders(amount, currency, recipient.savedDisplayName)
-        )
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
+internal fun CommandContext<Player>.pay(services: CurrencyCommandServices, fixed: Currency?) {
+    val recipient = knownPlayer(0)
 
-        if (args.isEmpty()) {
-            return Bukkit.getOnlinePlayers().map { it.name }
-        }
+    if (recipient.uniqueId == sender.uniqueId) {
+        fail("invalid-player")
+    }
 
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Bukkit.getOnlinePlayers().map { it.name },
-                completions
-            )
-        }
+    val currency = currency(services, fixed, 1) { it.options.isPayable }
+    val amount = amount(currency, amountIndex(fixed), positive = true)
+    val messages = services.messages
 
-        if (this.currency == null) {
-            if (args.size == 2) {
-                StringUtil.copyPartialMatches(
-                    args[1],
-                    Currencies.values().filter { it.isPayable }.map { it.id },
-                    completions
-                )
-            }
-        }
-
-        if (args.size == 3 + argOffset) {
-            StringUtil.copyPartialMatches(
-                args[2 + argOffset],
-                arrayOf(1, 2, 3, 4, 5).map { it.toString() },
-                completions
-            )
-        }
-
-        return completions
+    when (services.balances.pay(sender, recipient, currency, amount)) {
+        PaymentResult.PAID -> notifyPaid(services, recipient, currency, amount)
+        PaymentResult.CANNOT_AFFORD -> sender.sendMessage(messages.message("cannot-afford", currency))
+        PaymentResult.OVER_MAX -> sender.sendMessage(messages.message("too-much", currency))
+        PaymentResult.CANCELLED -> Unit
     }
 }
+
+private fun CommandContext<Player>.notifyPaid(
+    services: CurrencyCommandServices,
+    recipient: OfflinePlayer,
+    currency: Currency,
+    amount: BigDecimal
+) {
+    val messages = services.messages
+
+    recipient.player?.sendMessage(
+        messages.withAmount(
+            messages.raw("received-money", currency),
+            amount,
+            currency,
+            PlayerUtils.getSavedDisplayName(sender)
+        )
+    )
+
+    sender.sendMessage(
+        messages.withAmount(
+            messages.raw("paid-player", currency),
+            amount,
+            currency,
+            PlayerUtils.getSavedDisplayName(recipient)
+        )
+    )
+}
+
+internal fun CommandContext<*>.payCompletions(services: CurrencyCommandServices, fixed: Currency?): List<String> =
+    amountCommandCompletions(services, fixed, services.currencies.getCurrencies().filter { it.options.isPayable })

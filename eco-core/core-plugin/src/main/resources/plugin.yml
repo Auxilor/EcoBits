@@ -1,6 +1,6 @@
 ﻿name: ${pluginName}
 version: ${version}
-main: com.willfp.ecobits.EcoBitsPlugin
+main: wiki.ecohub.ecobits.EcoBitsPlugin
 api-version: "1.21"
 authors: [ Auxilor, Exanthiax, Callum ]
 website: willfp.com

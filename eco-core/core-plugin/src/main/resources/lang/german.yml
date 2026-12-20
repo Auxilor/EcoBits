@@ -1,0 +1,48 @@
+# German text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#9efaff&lEcoBits&r &8» &r"
+  no-permission: "&cDazu hast du keine Berechtigung!"
+  not-player: "&cDieser Befehl kann nur von einem Spieler ausgeführt werden"
+  invalid-command: "&cUnbekannter Unterbefehl!"
+  reloaded: "In %time%ms neu geladen! %count% Währungen geladen."
+
+  must-specify-player: "&cDu musst einen Spieler angeben!"
+  invalid-player: "&cUngültiger Spieler!"
+  must-specify-currency: "&cDu musst eine Währung angeben!"
+  invalid-currency: "&cUngültige Währung!"
+  must-specify-amount: "&cDu musst eine Menge angeben!"
+  invalid-amount: "&cUngültige Menge!"
+  set-currency: "&fGuthaben von %player%&r auf &a%amount_formatted%&f gesetzt!"
+  reset-currency: "&fGuthaben von %player%&r auf &a%amount_formatted%&f zurückgesetzt!"
+  reset-all-currency: "&fGuthaben aller Spieler&r auf &a%amount_formatted%&f zurückgesetzt!"
+  gave-currency: "&f%player%&r &a%amount_formatted%&f gegeben!"
+  took-currency: "&a%amount_formatted%&r&f von %player% abgezogen!"
+  received-currency: "&fDu hast &a%amount_formatted%&f erhalten!"
+  lost-currency: "&fDu hast &a%amount_formatted%&f verloren!"
+  other-balance: "&f%player%&f hat &a%amount_formatted%&f!"
+  balance: "Du hast &a%amount_formatted%&r&f!"
+  cannot-afford: "&cDas kannst du dir nicht leisten!"
+  paid-player: "&fDu hast %player%&r &a%amount_formatted%&f gezahlt!"
+  too-much: "&fDu kannst %player%&r nicht so viel &f%currency%&f zahlen, da der Spieler schon zu viel hat!"
+  received-money: "&fDu hast &a%amount_formatted% &fvon %player% erhalten."
+
+# %balance%, %balance_short%, %balance_formatted%, %balance_formatted_short%, %balance_commas%, %balance_integer%
+top-line-format: "%rank%. %player% - %balance_formatted%"
+top:
+  empty-position: "&cN/A"
+  format:
+    - "---- %currency%-Bestenliste ----"
+    - "%lines%"

@@ -1,0 +1,48 @@
+# Polish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#9efaff&lEcoBits&r &8» &r"
+  no-permission: "&cNie masz uprawnień, aby to zrobić!"
+  not-player: "&cTę komendę może wykonać tylko gracz"
+  invalid-command: "&cNieznana podkomenda!"
+  reloaded: "Przeładowano w %time%ms! Załadowano walut: %count%."
+
+  must-specify-player: "&cMusisz podać gracza!"
+  invalid-player: "&cNieprawidłowy gracz!"
+  must-specify-currency: "&cMusisz podać walutę!"
+  invalid-currency: "&cNieprawidłowa waluta!"
+  must-specify-amount: "&cMusisz podać ilość!"
+  invalid-amount: "&cNieprawidłowa ilość!"
+  set-currency: "&fUstawiono saldo gracza %player%&r na &a%amount_formatted%&f!"
+  reset-currency: "&fZresetowano saldo gracza %player%&r do &a%amount_formatted%&f!"
+  reset-all-currency: "&fZresetowano saldo wszystkich graczy&r do &a%amount_formatted%&f!"
+  gave-currency: "&fDano graczowi %player%&r &a%amount_formatted%&f!"
+  took-currency: "&fZabrano &a%amount_formatted%&r&f graczowi %player%!"
+  received-currency: "&fOtrzymujesz &a%amount_formatted%&f!"
+  lost-currency: "&fTracisz &a%amount_formatted%&f!"
+  other-balance: "&f%player%&f ma &a%amount_formatted%&f!"
+  balance: "Masz &a%amount_formatted%&r&f!"
+  cannot-afford: "&cNie stać cię na to!"
+  paid-player: "&fZapłacono graczowi %player%&r &a%amount_formatted%&f!"
+  too-much: "&fNie możesz zapłacić graczowi %player%&r tyle &f%currency%&f, bo ma już za dużo!"
+  received-money: "&fOtrzymujesz &a%amount_formatted% &fod gracza %player%."
+
+# %balance%, %balance_short%, %balance_formatted%, %balance_formatted_short%, %balance_commas%, %balance_integer%
+top-line-format: "%rank%. %player% - %balance_formatted%"
+top:
+  empty-position: "&cBrak"
+  format:
+    - "---- Ranking: %currency% ----"
+    - "%lines%"

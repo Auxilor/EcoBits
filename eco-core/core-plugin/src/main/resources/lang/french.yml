@@ -1,0 +1,48 @@
+# French text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#9efaff&lEcoBits&r &8» &r"
+  no-permission: "&cTu n'as pas la permission de faire ça !"
+  not-player: "&cCette commande doit être exécutée par un joueur"
+  invalid-command: "&cSous-commande inconnue !"
+  reloaded: "Rechargé en %time%ms ! %count% monnaies chargées."
+
+  must-specify-player: "&cTu dois indiquer un joueur !"
+  invalid-player: "&cJoueur invalide !"
+  must-specify-currency: "&cTu dois indiquer une monnaie !"
+  invalid-currency: "&cMonnaie invalide !"
+  must-specify-amount: "&cTu dois indiquer une quantité !"
+  invalid-amount: "&cQuantité invalide !"
+  set-currency: "&fSolde de %player%&r défini à &a%amount_formatted%&f !"
+  reset-currency: "&fSolde de %player%&r réinitialisé à &a%amount_formatted%&f !"
+  reset-all-currency: "&fSolde de tous les joueurs&r réinitialisé à &a%amount_formatted%&f !"
+  gave-currency: "&fTu as donné &a%amount_formatted%&f à %player%&r !"
+  took-currency: "&fTu as retiré &a%amount_formatted%&r&f à %player% !"
+  received-currency: "&fTu as reçu &a%amount_formatted%&f !"
+  lost-currency: "&fTu as perdu &a%amount_formatted%&f !"
+  other-balance: "&f%player%&f a &a%amount_formatted%&f !"
+  balance: "Tu as &a%amount_formatted%&r&f !"
+  cannot-afford: "&cTu n'as pas les moyens de faire ça !"
+  paid-player: "&fTu as payé &a%amount_formatted%&f à %player%&r !"
+  too-much: "&fTu ne peux pas payer autant de &f%currency%&f à %player%&r, il en a déjà trop !"
+  received-money: "&fTu as reçu &a%amount_formatted% &fde %player%."
+
+# %balance%, %balance_short%, %balance_formatted%, %balance_formatted_short%, %balance_commas%, %balance_integer%
+top-line-format: "%rank%. %player% - %balance_formatted%"
+top:
+  empty-position: "&cN/D"
+  format:
+    - "---- Classement %currency% ----"
+    - "%lines%"

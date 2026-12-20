@@ -16,7 +16,6 @@
 # %ecobits_<id>_integer% - The balance as integer of a certain currency
 # %ecobits_<id>_raw% - The raw balance of a certain currency
 # %ecobits_<id>_max% - The max balance of a certain currency
-# %ecobits_<id>_default% - The default balance of a certain currency
 # %ecobits_<id>_name% - The display name of a certain currency
 # %ecobits_<id>_symbol% - The symbol of a certain currency
 # %ecobits_<id>_leaderboard_rank% - The player's rank of a certain currency

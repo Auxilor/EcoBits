@@ -37,6 +37,7 @@ permissions:
       ecobits.command.take: true
       ecobits.command.takesilent: true
       ecobits.command.balance: true
+      ecobits.command.top: true
 
   ecobits.command.reload:
     description: Allows reloading the config
@@ -64,6 +65,9 @@ permissions:
     default: op
   ecobits.command.pay:
     description: Pays a player
+    default: true
+  ecobits.command.top:
+    description: Views a currency leaderboard
     default: true
   ecobits.command.balance:
     description: Views your balance

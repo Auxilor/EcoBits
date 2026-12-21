@@ -24,7 +24,7 @@ These are every EcoBits command and the permission node each one needs. `<curren
 
 Every currency command also works under `/ecobits`, with the currency ID after the player, or first for `balance` and `top`: `/ecobits give <player> <id> <amount>`, `/ecobits reset <player|all> <id>`, `/ecobits balance <id>`, `/ecobits top <id> [page]`.
 
-`/ecobits`, `pay` and `balance` are for everyone by default, and the rest are for operators. `ecobits.command.*` grants every command except `top` and the per-currency `ecobits.command.<id>`, and `ecobits.*` grants the same.
+`/<currency>`, `pay`, `balance` and `top` are for everyone by default, and the rest are for operators. `ecobits.command.*` grants every command except the base `/ecobits`, and `ecobits.*` grants the same.
 
 <hr/>
 

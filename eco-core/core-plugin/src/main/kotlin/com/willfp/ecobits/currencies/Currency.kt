@@ -26,6 +26,8 @@ import com.willfp.ecobits.runOwnedIfOnline
 import net.milkbowl.vault.economy.Economy
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
+import org.bukkit.permissions.Permission
+import org.bukkit.permissions.PermissionDefault
 import org.bukkit.plugin.ServicePriority
 import java.time.Duration
 import java.math.BigDecimal
@@ -98,6 +100,31 @@ open class Currency(
     @Volatile
     var leaderboard: Leaderboard? = null
         private set
+
+    /**
+     * Register the permission for this currency's commands, for everyone by default.
+     *
+     * Called from [com.willfp.ecobits.EcoBitsPlugin.handleReload] rather than from the
+     * constructor: with Vault present, currencies are first built before the server has registered
+     * the permissions in plugin.yml, so a currency sharing its ID with a subcommand would replace
+     * that subcommand's default.
+     */
+    internal fun registerPermission() {
+        val pluginManager = Bukkit.getPluginManager()
+
+        if (pluginManager.getPermission("ecobits.command.$id") != null) {
+            return
+        }
+
+        val permission = Permission(
+            "ecobits.command.$id",
+            "Allows the use of the $id currency commands",
+            PermissionDefault.TRUE
+        )
+
+        pluginManager.getPermission("ecobits.command.*")?.let { permission.addParent(it, true) }
+        pluginManager.addPermission(permission)
+    }
 
     /**
      * Register (or re-register) this currency's leaderboard and its placeholders.

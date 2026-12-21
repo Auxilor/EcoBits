@@ -3,11 +3,8 @@ package com.willfp.ecobits.commands
 import com.willfp.eco.core.command.impl.PluginCommand
 import com.willfp.ecobits.currencies.Currency
 import com.willfp.ecobits.plugin
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import org.bukkit.permissions.Permission
-import org.bukkit.permissions.PermissionDefault
 
 class DynamicCurrencyCommand(
     label: String,
@@ -22,17 +19,6 @@ class DynamicCurrencyCommand(
         else null
 
     init {
-        if (Bukkit.getPluginManager().getPermission("ecobits.command.${currency.id}") == null) {
-            Permission(
-                "ecobits.command.${currency.id}",
-                "Allows the use of the ${currency.id} currency commands",
-                PermissionDefault.TRUE
-            ).apply {
-                Bukkit.getPluginManager().getPermission("ecobits.command.*")?.let { addParent(it, true) }
-                Bukkit.getPluginManager().addPermission(this)
-            }
-        }
-
         this.addSubcommand(CommandGive(currency))
             .addSubcommand(CommandGivesilent(currency))
             .addSubcommand(CommandGet(currency))

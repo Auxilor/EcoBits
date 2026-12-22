@@ -140,7 +140,7 @@ allprojects {
         }
 
         processResources {
-            filesMatching(listOf("**plugin.yml")) {
+            filesMatching(listOf("**plugin.yml", "**eco.yml")) {
                 expand(
                     "version" to project.version,
                     "ecoApiVersion" to ecoApiVersion!!,

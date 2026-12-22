@@ -11,6 +11,8 @@ import java.math.BigDecimal
  * Fired after a balance goes down, on the player's region when they are online.
  * Asynchronous when fired off a server thread, as Bukkit requires.
  *
+ * @property player The player whose balance changed.
+ * @property currency The currency of the balance.
  * @property amountLost How much the balance went down by.
  * @property newBalance The balance after the change.
  */

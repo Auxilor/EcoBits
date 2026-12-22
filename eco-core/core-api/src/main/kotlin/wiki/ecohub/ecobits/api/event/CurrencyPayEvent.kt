@@ -14,7 +14,9 @@ import java.math.BigDecimal
  * Cancelling it leaves both balances untouched and sends no message.
  * Asynchronous when fired off a server thread, as Bukkit requires.
  *
+ * @property player The player paying.
  * @property recipient The player being paid.
+ * @property currency The currency being paid.
  * @property amount The amount being paid.
  */
 @Suppress("F010")

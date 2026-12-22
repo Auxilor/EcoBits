@@ -1,5 +1,6 @@
 package wiki.ecohub.ecobits.currencies.service
 
+import wiki.ecohub.core.platform.isTickThread
 import wiki.ecohub.ecobits.api.event.CurrencyGainEvent
 import wiki.ecohub.ecobits.api.event.CurrencyLoseEvent
 import wiki.ecohub.ecobits.api.event.CurrencyPayEvent
@@ -24,17 +25,17 @@ interface BalanceEvents {
 /** Fires the EcoBits events; gains and losses on the player's region, as listeners act on the player. */
 class CurrencyBalanceEvents(private val plugin: EcoPlugin) : BalanceEvents {
     override fun paying(payer: Player, recipient: OfflinePlayer, currency: Currency, amount: BigDecimal): Boolean {
-        val event = CurrencyPayEvent(payer, recipient, currency, amount)
+        val event = CurrencyPayEvent(payer, recipient, currency, amount, isAsync = isOffTickThread())
         Bukkit.getPluginManager().callEvent(event)
         return !event.isCancelled
     }
 
     override fun gained(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal) {
-        callOwned(player, CurrencyGainEvent(player, currency, amount, newBalance))
+        callOwned(player, CurrencyGainEvent(player, currency, amount, newBalance, isOffTickThread()))
     }
 
     override fun lost(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal) {
-        callOwned(player, CurrencyLoseEvent(player, currency, amount, newBalance))
+        callOwned(player, CurrencyLoseEvent(player, currency, amount, newBalance, isOffTickThread()))
     }
 
     private fun callOwned(player: OfflinePlayer, event: Event) {
@@ -43,3 +44,5 @@ class CurrencyBalanceEvents(private val plugin: EcoPlugin) : BalanceEvents {
         }
     }
 }
+
+private fun isOffTickThread(): Boolean = !Bukkit.getServer().isTickThread()

@@ -1,7 +1,6 @@
 package wiki.ecohub.ecobits.api.event
 
 import wiki.ecohub.ecobits.api.currency.Currency
-import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import org.bukkit.event.Cancellable
@@ -18,14 +17,15 @@ import java.math.BigDecimal
  * @property recipient The player being paid.
  * @property currency The currency being paid.
  * @property amount The amount being paid.
+ * @param isAsync Whether the event is fired off a server thread.
  */
-@Suppress("F010")
 class CurrencyPayEvent(
     override val player: Player,
     val recipient: OfflinePlayer,
     override val currency: Currency,
-    val amount: BigDecimal
-) : Event(!Bukkit.isPrimaryThread()), Cancellable, CurrencyEvent {
+    val amount: BigDecimal,
+    isAsync: Boolean
+) : Event(isAsync), Cancellable, CurrencyEvent {
     private var cancelled = false
 
     override fun isCancelled(): Boolean = cancelled

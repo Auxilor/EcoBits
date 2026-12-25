@@ -14,7 +14,8 @@ import wiki.ecohub.ui.placeholder.type.PlayerlessPlaceholder
 class CurrencyPlaceholders(
     private val currencies: CurrencyService,
     private val balances: BalanceService,
-    private val top: TopPlaceholder
+    private val top: TopPlaceholder,
+    private val settings: EcoBitsSettings
 ) : PlaceholderSource {
     override fun externalPlaceholders(plugin: EcoPlugin): List<Placeholder> =
         currencies.getCurrencies().flatMap { balancePlaceholders(plugin, it) + infoPlaceholders(plugin, it) } + top
@@ -28,7 +29,7 @@ class CurrencyPlaceholders(
 
     private fun infoPlaceholders(plugin: EcoPlugin, currency: Currency): List<Placeholder> = listOf(
         PlayerlessPlaceholder(plugin, "${currency.id}_name") { currency.name },
-        PlayerlessPlaceholder(plugin, "${currency.id}_max") { currency.rules.max?.toString() ?: "null" },
+        PlayerlessPlaceholder(plugin, "${currency.id}_max") { currency.rules.max?.toString() ?: settings.noMaximum },
         PlayerlessPlaceholder(plugin, "${currency.id}_symbol") { currency.symbol }
     )
 }

@@ -39,6 +39,8 @@ messages:
   too-much: "&fНельзя заплатить игроку %player%&r столько &f%currency%&f: у него уже слишком много!"
   received-money: "&fТы получил &a%amount_formatted% &fот игрока %player%."
 
+infinity: "∞"
+
 # %balance%, %balance_short%, %balance_formatted%, %balance_formatted_short%, %balance_commas%, %balance_integer%
 top-line-format: "%rank%. %player% - %balance_formatted%"
 top:

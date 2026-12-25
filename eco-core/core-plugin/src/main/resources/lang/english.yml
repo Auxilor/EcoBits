@@ -39,6 +39,8 @@ messages:
   too-much: "&fYou can't pay %player%&r this many &f%currency%&f as they already have too many!"
   received-money: "&fYou received &a%amount_formatted% &ffrom %player%."
 
+infinity: "∞"
+
 # %balance%, %balance_short%, %balance_formatted%, %balance_formatted_short%, %balance_commas%, %balance_integer%
 top-line-format: "%rank%. %player% - %balance_formatted%"
 top:

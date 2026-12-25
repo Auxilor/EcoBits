@@ -26,6 +26,8 @@ permissions:
     description: All commands
     default: op
     children:
+      ecobits.command.ecobits: true
+      ecobits.command.top: true
       ecobits.command.reload: true
       ecobits.command.give: true
       ecobits.command.givesilent: true
@@ -37,6 +39,12 @@ permissions:
       ecobits.command.takesilent: true
       ecobits.command.balance: true
 
+  ecobits.command.ecobits:
+    description: Allows the use of /ecobits
+    default: true
+  ecobits.command.top:
+    description: Views a currency leaderboard
+    default: true
   ecobits.command.reload:
     description: Allows reloading the config
     default: op

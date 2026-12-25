@@ -16,6 +16,7 @@ import wiki.ecohub.ecobits.currencies.integration.TopPlaceholder
 import wiki.ecohub.ecobits.currencies.integration.VaultRegistrar
 import wiki.ecohub.ecobits.currencies.service.BalanceService
 import wiki.ecohub.ecobits.currencies.service.CurrencyBalanceEvents
+import wiki.ecohub.ecobits.currencies.service.Currency
 import wiki.ecohub.ecobits.currencies.service.CurrencyService
 import wiki.ecohub.ecobits.currencies.service.EcoSavedPlayers
 import wiki.ecohub.ecobits.currencies.service.LeaderboardService
@@ -57,7 +58,8 @@ class EcoBitsPlugin : EcoPlugin() {
     private val placeholders = CurrencyPlaceholders(
         currencies,
         balances,
-        TopPlaceholder(this, currencies, balances, leaderboards, settings)
+        TopPlaceholder(this, currencies, balances, leaderboards, settings),
+        settings
     )
 
     private val api = EcoBitsServices(
@@ -77,7 +79,7 @@ class EcoBitsPlugin : EcoPlugin() {
     }
 
     override fun handleReload() {
-        loadCurrencies()
+        currencyCommands.allowByDefault(loadCurrencies())
         leaderboards.register(currencies.getCurrencies())
     }
 
@@ -97,7 +99,7 @@ class EcoBitsPlugin : EcoPlugin() {
         }
     )
 
-    private fun loadCurrencies() {
+    private fun loadCurrencies(): List<Currency> {
         Eco.get().beginCommandBatch()
         try {
             currencies.replace(loader.loadAll(configYml))
@@ -108,5 +110,7 @@ class EcoBitsPlugin : EcoPlugin() {
         } finally {
             Eco.get().endCommandBatch()
         }
+
+        return currencies.getCurrencies()
     }
 }

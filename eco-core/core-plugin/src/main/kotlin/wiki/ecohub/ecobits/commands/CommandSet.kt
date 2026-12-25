@@ -20,7 +20,7 @@ internal fun CommandBuilder<CommandSender>.setCommand(services: CurrencyCommandS
         sender.sendMessage(
             services.messages.withAmount(
                 services.messages.raw("set-currency", currency),
-                amount,
+                currency.rules.coerce(amount),
                 currency,
                 PlayerUtils.getSavedDisplayName(player)
             )

@@ -21,6 +21,7 @@ internal fun CommandBuilder<CommandSender>.topCommand(services: CurrencyCommandS
             if (fixed == null) services.currencies.getCurrency(id.lowercase())?.let { balances(services, it) } else null
         },
         defaultListing = fixed?.let { { balances(services, it) } },
+        invalidPageKey = "invalid-amount",
         enabled = { services.settings.isLeaderboardEnabled }
     )
 }

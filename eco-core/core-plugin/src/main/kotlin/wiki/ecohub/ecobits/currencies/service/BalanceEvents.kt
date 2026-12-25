@@ -22,7 +22,10 @@ interface BalanceEvents {
     fun lost(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal)
 }
 
-/** Fires the EcoBits events; gains and losses on the player's region, as listeners act on the player. */
+/**
+ * Fires the EcoBits events; gains and losses on the player's region, as listeners act on the player. Those events are
+ * created there too, since that can be another thread than the one that changed the balance.
+ */
 class CurrencyBalanceEvents(private val plugin: EcoPlugin) : BalanceEvents {
     override fun paying(payer: Player, recipient: OfflinePlayer, currency: Currency, amount: BigDecimal): Boolean {
         val event = CurrencyPayEvent(payer, recipient, currency, amount, isAsync = isOffTickThread())
@@ -31,16 +34,16 @@ class CurrencyBalanceEvents(private val plugin: EcoPlugin) : BalanceEvents {
     }
 
     override fun gained(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal) {
-        callOwned(player, CurrencyGainEvent(player, currency, amount, newBalance, isOffTickThread()))
+        callOwned(player) { CurrencyGainEvent(player, currency, amount, newBalance, isOffTickThread()) }
     }
 
     override fun lost(player: OfflinePlayer, currency: Currency, amount: BigDecimal, newBalance: BigDecimal) {
-        callOwned(player, CurrencyLoseEvent(player, currency, amount, newBalance, isOffTickThread()))
+        callOwned(player) { CurrencyLoseEvent(player, currency, amount, newBalance, isOffTickThread()) }
     }
 
-    private fun callOwned(player: OfflinePlayer, event: Event) {
+    private fun callOwned(player: OfflinePlayer, createEvent: () -> Event) {
         player.runOwnedIfOnline(plugin) {
-            Bukkit.getPluginManager().callEvent(event)
+            Bukkit.getPluginManager().callEvent(createEvent())
         }
     }
 }

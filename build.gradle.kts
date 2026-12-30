@@ -154,31 +154,3 @@ allprojects {
         }
     }
 }
-
-tasks {
-    build {
-        dependsOn("uberJar")
-    }
-
-    register("uberJar", Jar::class.java) {
-        destinationDirectory.set(file("$rootDir/bin"))
-        archiveFileName.set("${project.name} v${project.version}.jar")
-
-        dependsOn(getByName("shadowJar"))
-
-        from(
-            getByName("shadowJar").outputs.files.map { file -> zipTree(file) }
-
-        )
-    }
-
-    register("cleanJar") {
-        doLast {
-            file("$rootDir/bin").deleteRecursively()
-        }
-    }
-
-    clean {
-        dependsOn(getByName("cleanJar"))
-    }
-}

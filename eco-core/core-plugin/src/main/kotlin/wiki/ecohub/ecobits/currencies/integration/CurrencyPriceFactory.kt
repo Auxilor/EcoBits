@@ -26,6 +26,9 @@ class CurrencyPriceFactory(
     ) : Price {
         private val multipliers: MutableMap<Player, Double> = Collections.synchronizedMap(WeakHashMap())
 
+        /** Saved in EcoShop sell totals, so a change to it splits the totals already saved. */
+        override fun getIdentifier() = "ecobits:${currency.id}"
+
         override fun canAfford(player: Player, multiplier: Double) =
             balances.getBalance(player, currency).toDouble() >= getValue(player, multiplier)
 

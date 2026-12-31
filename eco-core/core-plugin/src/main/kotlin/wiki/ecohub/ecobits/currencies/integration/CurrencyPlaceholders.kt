@@ -7,7 +7,7 @@ import wiki.ecohub.ecobits.currencies.service.Currency
 import wiki.ecohub.ecobits.currencies.service.CurrencyService
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ui.placeholder.Placeholder
-import wiki.ecohub.ui.placeholder.type.PlayerPlaceholder
+import wiki.ecohub.ui.placeholder.type.OfflinePlayerPlaceholder
 import wiki.ecohub.ui.placeholder.type.PlayerlessPlaceholder
 
 /** `%ecobits_<id>%` and its variants for every currency, and the top placeholders. */
@@ -22,7 +22,9 @@ class CurrencyPlaceholders(
 
     private fun balancePlaceholders(plugin: EcoPlugin, currency: Currency): List<Placeholder> =
         BalanceStyle.entries.map { style ->
-            PlayerPlaceholder(plugin, if (style.suffix.isEmpty()) currency.id else "${currency.id}_${style.suffix}") {
+            val identifier = if (style.suffix.isEmpty()) currency.id else "${currency.id}_${style.suffix}"
+
+            OfflinePlayerPlaceholder(plugin, identifier) {
                 currency.format(balances.getBalance(it, currency), style)
             }
         }

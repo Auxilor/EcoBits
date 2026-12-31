@@ -1,5 +1,5 @@
 options:
-  resource-id: 4125
+  ecohub-id: ecobits
   bstats-id: 16908
   color: "&#9efaff"
   uses-reflective-reload: false

@@ -26,6 +26,8 @@ EcoBits exposes every currency through PlaceholderAPI, so you can show balances,
 | `%ecobits_top_<id>_<place>_amount%` | The balance at that position, using the currency's `decimal-format`. |
 | `%ecobits_top_<id>_<place>_amount_<format-type>%` | The balance at that position using a format type (commas, short, formatted, formatted_short, integer, or raw). |
 
+The balance and leaderboard rank placeholders also work for offline players, in plugins that ask PlaceholderAPI for an offline player. An offline player's balance can be up to 30 seconds old when another server changes it. Their rank changes when eco next refreshes the leaderboard, which can take longer.
+
 The leaderboard placeholders only exist while `leaderboard.enabled` is on in [Plugin Config](plugin-config).
 
 <hr/>

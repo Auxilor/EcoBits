@@ -4,7 +4,10 @@ import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 
-/** How a currency writes a bare number, in full and shortened with the configured suffixes. */
+/**
+ * How a currency writes a bare number, in full and shortened with the configured suffixes.
+ * Safe to use from any thread.
+ */
 class AmountFormat(
     /** `decimal-format`, as configured. */
     val decimalPattern: String,
@@ -17,16 +20,18 @@ class AmountFormat(
 
     private val shortDecimalFormat = DecimalFormat(shortDecimalPattern, symbols)
 
-    fun decimal(amount: BigDecimal): String = decimalFormat.format(amount.stripTrailingZeros())
+    fun decimal(amount: BigDecimal): String = decimalFormat.write(amount.stripTrailingZeros())
 
     fun short(amount: BigDecimal): String {
         val numValue = amount.toLong()
         val magnitude = thousandsMagnitude(numValue)
 
         return if (magnitude in 1 until shortcuts.size) {
-            shortDecimalFormat.format(numValue / thousandsDivisor(magnitude)) + shortcuts[magnitude]
+            shortDecimalFormat.write(numValue / thousandsDivisor(magnitude)) + shortcuts[magnitude]
         } else {
-            shortDecimalFormat.format(numValue)
+            shortDecimalFormat.write(numValue)
         }
     }
+
+    private fun DecimalFormat.write(number: Number): String = synchronized(this) { format(number) }
 }

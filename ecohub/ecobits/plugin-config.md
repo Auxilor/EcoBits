@@ -19,7 +19,7 @@ Changing which currency has `vault: true` applies on `/ecobits reload`, but plug
 
 # Want to use these currencies in other plugins?
 # Use the price system and the name of the currency as the ID,
-# read more here: https://hub.auxilor.io/wiki/eco/the-price-lookup-system
+# read more here: https://ecohub.wiki/wiki/eco/the-price-lookup-system
 
 # Placeholders:
 # %ecobits_<id>% - The balance of a certain currency
@@ -87,5 +87,5 @@ currencies:
 
 - **Add a currency:** the step-by-step [How to Make a Currency](how-to-make-a-currency) walkthrough.
 - **Display balances:** every placeholder on the [PlaceholderAPI](placeholderapi) page.
-- **Spend it elsewhere:** the [Price](https://hub.auxilor.io/wiki/eco/the-price-lookup-system) system for using currencies in other eco plugins.
+- **Spend it elsewhere:** the [Price](https://ecohub.wiki/wiki/eco/the-price-lookup-system) system for using currencies in other eco plugins.
 - **Defaults:** the shipped config.yml lives [here](https://github.com/Auxilor/EcoBits/blob/master/eco-core/core-plugin/src/main/resources/config.yml).

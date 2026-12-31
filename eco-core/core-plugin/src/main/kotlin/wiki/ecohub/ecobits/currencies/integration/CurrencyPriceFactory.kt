@@ -5,12 +5,14 @@ import wiki.ecohub.ecobits.currencies.service.Currency
 import org.bukkit.entity.Player
 import wiki.ecohub.core.price.Price
 import wiki.ecohub.core.price.PriceFactory
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.ui.placeholder.PlaceholderContext
 import wiki.ecohub.ui.placeholder.PlaceholderContextSupplier
 import java.util.Collections
 import java.util.WeakHashMap
 
 /** Lets eco prices be paid in a currency, under its id. */
+@LookupKey("<currency>")
 class CurrencyPriceFactory(
     private val currency: Currency,
     private val balances: BalancesManager
